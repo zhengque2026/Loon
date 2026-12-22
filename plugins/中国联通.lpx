@@ -1,0 +1,56 @@
+#!name = 中国联通
+#!desc = 去广告：开屏/弹窗/首页与我的页推广
+#!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/98/31/a9/9831a9c9-10b2-d431-1b4f-4c7fc4044f1f/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/512x512bb.jpg
+
+[Rule]
+DOMAIN-SUFFIX,smartad.10010.com,REJECT
+DOMAIN,m1.ad.10010.com,REJECT
+
+[Rewrite]
+#中国联通去广告 (2026-12-19 抓包复查修订)
+#host 开头的是分流规则, 必须进 [filter_local]; ^http 开头的是重写规则
+#旧规则问题: clientIndex/v1/api 那条 reject-dict 没锚定, 把 navHome/serviceReminder/queryPushMessage 等全拦成 {}, 小按钮 jq 从没生效过, 已删除
+#广告统计/下发域名 (抓包里 49 次请求)
+#开屏广告
+^https?://m\.client\.10010\.com/mobileService/(activity|customer)/(accountListData|get_client_adv|get_startadv)(\..*)? reject-dict
+^https?://m\.client\.10010\.com/uniAdmsInterface/(getHomePageAd|getWelcomeAd) reject-dict
+#移除主页几个小按钮
+^https://m\.client\.10010\.com/clientIndex/v1/api/navHome response-body-json-jq 'if type == "object" and (.datas.homeTopMenuItems? | type) == "array" then .datas.homeTopMenuItems |= map(select(type != "object" or (.menuName != "通通" and .menuName != "签到"))) else . end'
+#移除主页浮窗和底部推广
+^https://m\.client\.10010\.com/clientIndex/homefusion/fuInter response-body-json-jq 'if type == "object" then del(.["HomeFusion.backGroundQuery"], .["HomeFusion.fuchuangAdv_A8"], .["HomeFusion.bottomLabel"]) else . end'
+#首页顶部黑条推广 + 角标
+^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexCfig/ response-body-json-jq 'if type == "object" and (.data? | type) == "object" then .data.blackBarOpenFlag = false | .data.badgeText = "" else . end'
+#服务页营销位
+^https://m\.client\.10010\.com/mobileserviceNine/api/v1/homeService/getServiceHomeMarketingBits response-body-json-jq 'if type == "object" and (.data? | type) == "object" then .data.topList = [] | .data.bottomList = [] else . end'
+#首页瀑布流营销 (40 条商品推广; 若想保留精选内容删这条)
+^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexWaterfall/ response-body-json-jq 'if type == "object" and (.data.liuCeDto? | type) == "object" then .data.liuCeDto.pageList = [] else . end'
+#移除搜索框推广
+^https://m\.client\.10010\.com/search_service/tyfbSearch/searchDiscoverListExpress response-body-json-jq 'if type == "object" then .data = [] else . end'
+^https://m\.client\.10010\.com/search_service/search/searchScrollWord response-body-json-jq 'if type == "object" then .["113000004"] = [] else . end'
+#弹窗
+^https://m\.10010\.com/mall-access/query/terminalGoods/region response-body-json-jq 'if type == "object" and (.data? | type) == "object" then .data |= del(.subsidyRegion?, .subRegion1?, .subRegion2?) else . end'
+#商城页顶部 banner + 搜索推荐推广
+^https://card\.10010\.com/mall-access/(homePage/v25/topBanner|searchRecommend/query) reject-dict
+#推广配置 (DTO 是字符串化 JSON; 旧规则 jq 没加引号, 已修正并加类型守卫)
+^https://m\.client\.10010\.com/mobileService/customer/getclientconfig\.htm response-body-json-jq 'if type == "object" and (.DTO? | type) == "string" then .DTO |= (. as $orig | (try fromjson catch null) | if type == "object" then del(.activityHide, .activityIcon, .homePopUpUrl, .popupDelayTime, .adMaxTime) | .advertisingSpaceShow = "" | tojson else $orig end) else . end'
+^https://m\.client\.10010\.com/clientMyPage/v1/api/getDeviceInfo response-body-json-jq 'if type == "object" and (.data.defaultData? | type) == "object" then del(.data.defaultData.bannerIcon, .data.defaultData.bannerUrls) | .data.defaultData.showRedDotFlag = "0" else . end'
+#专属优惠/OMO 营销位
+^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexExclusiveOffers(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= with_entries(if (.value|type)=="array" then .value |= map(if type=="object" and (.pageList|type)=="array" then .pageList=[] else . end) else . end) else . end'
+#OMO 列表
+^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryOMO(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" and (.data.listOMOInfo|type)=="array" then .data.listOMOInfo=[] else . end'
+#我的页广告文案/推荐
+^https://m\.client\.10010\.com/clientMyPage/v1/api/(copywritingAdvertisement|myRecommend)(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= ((if (.pageList|type)=="array" then .pageList=[] else . end)|(if has("myRecommendShowFlag") then .myRecommendShowFlag=false else . end)) else . end'
+#首页弹窗/517活动
+^https://m\.client\.10010\.com/(mobileService/activity/homePopUpActivityNew\.htm|clientIndex/v1/api/query517Active)(\?.*)?$ response-body-json-jq 'if type=="object" then .data=null else . end'
+#商城瀑布流/首页
+^https://(card|m)\.10010\.com/(mall-access/query/waterfallFlow|mall-order/query/newFirstPage)(\?.*)?$ response-body-json-jq 'if type=="object" then .data={} else . end'
+#我的页彩铃/积分/钱包/精准营销
+^https://m\.client\.10010\.com/clientMyPage/v1/api/(myColorfulRingtone|myPoints|precisionKeyAndActivity)(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= ((if has("showFlag") then .showFlag=false else . end)|(if (.goodsList|type)=="array" then .goodsList=[] else . end)|(if (.goods|type)=="array" then .goods=[] else . end)) else . end'
+#商城智能区/文创/浮窗横幅
+^https://(card|m)\.10010\.com/mall-access/(homePage/v25/query/(smartHome|unicomCulture)|query/FlowWindowAndBanner)(\?.*)?$ response-body-json-jq 'if type=="object" then .data={} else . end'
+#商城标签/终端/品牌楼层
+^https://(card|m)\.10010\.com/mall-access/(homePage/v25/(query/tabs|topTerminalShow)|mall/homePage/brandFloor)(\?.*)?$ response-body-json-jq 'if type=="object" then .data=[] else . end'
+
+[MitM]
+hostname = m.client.10010.com, m.10010.com, card.10010.com

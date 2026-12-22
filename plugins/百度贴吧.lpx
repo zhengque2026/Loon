@@ -1,0 +1,61 @@
+#!name = 百度贴吧
+#!desc = 去广告/精简：信息流/搜索/我的页推广
+#!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ad/fd/5f/adfd5fd0-3762-2b33-8af8-473684f8886a/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/512x512bb.jpg
+
+[Rule]
+DOMAIN,180.76.76.200,REJECT-DROP
+IP-CIDR,180.76.76.200/32,REJECT-DROP,no-resolve
+
+[Rewrite]
+#百度贴吧净化 v2 (Joe 原规则 + nekosayax/app2smile/ZenmoFeiShi 更新模块合并, 2026-12-19; 2026-12-22 对照 TiebaLite 修订, 不要与 Lite 原版规则叠加)
+#host/ip-cidr 开头的是分流规则, 必须进 [filter_local]; ^http 开头的是重写规则; proto 脚本仍需 https://raw.githubusercontent.com/zhengque2026/QuantumultX/main/scripts/百度贴吧.js
+#广告直连 IP (分流规则)
+#开屏广告下发
+^https?://(tiebac|c\.tieba)\.baidu\.com/c/f/ad/getSplashAd$ response-body-json-jq 'if type == "object" and .error_code == 0 then .error_code = 2230209 | .data = null else . end'
+#信息流广告批量下发
+^https?://(tiebac|c\.tieba)\.baidu\.com/tiebaads/commonbatch\?[^#]*adcmd= response-body-json-jq 'if type == "object" and .error_code == 0 and (.res | type) == "object" and (.res.ad | type) == "array" then .res.ad = [] else . end'
+#看图页直播推荐
+^https?://(tiebac|c\.tieba)\.baidu\.com/c/f/pb/picpage$ response-body-json-jq 'if type == "object" and (.recom_live_list | type) == "array" then .recom_live_list = [] else . end'
+#全局配置: 删广告/弹窗/活动/引导开关, 广告数量清零, 关第三方广告 SDK 初始化, 首页只留推荐
+^https?://(tiebac|c\.tieba)\.baidu\.com/c/s/sync$ response-body-json-jq 'if type != "object" then . else (if has("floating_icon") then .floating_icon = null else . end) | (if (.advertisement_config|type) == "object" and .advertisement_config.advertisement_str then .advertisement_config = null else . end) | (if (.cloud_control_data_info|type) == "object" and (.cloud_control_data_info.common_config|type) == "object" and .cloud_control_data_info.common_config.external_abtest_switch then .cloud_control_data_info.common_config.external_abtest_switch = null else . end) | (if (.config|type) == "object" and (.config.switch|type) == "array" then .config.switch |= map(if type == "object" and (.name as $n | ["platform_csj_init","platform_ks_init","platform_gdt_init","platform_baidu_bqt_init","platform_jy_init","platform_ubix_init","platform_hw_init","ad_baichuan_open"] | index($n)) and .type != "0" then .type = "0" else . end) else . end) | (if (.screen_fill_data_result|type) == "object" then .screen_fill_data_result |= ((if .screen_fill_advertisement_bear_switch == "1" then .screen_fill_advertisement_bear_switch = "0" else . end) | (if .screen_fill_advertisement_plj_cpc_switch == "1" then .screen_fill_advertisement_plj_cpc_switch = "0" else . end) | (if .screen_fill_advertisement_plj_switch == "1" then .screen_fill_advertisement_plj_switch = "0" else . end)) else . end) | (if .ad_stlog_switch == "1" then .ad_stlog_switch = "0" else . end) | (if (.lcs_strategy|type) == "object" and .lcs_strategy.conn_conf == "0" then .lcs_strategy.conn_conf = "1" else . end) | (if (.index_tab_info|type) == "array" then .index_tab_info |= map(if type == "object" and (.tab_code == "material" or .tab_code == "live") then .tab_name = " " else . end) else . end) | (if (.new_index_tab_info|type) == "array" then .new_index_tab_info |= map(if type == "object" and (.tab_code == "material" or .tab_code == "live") then .tab_name = " " else . end) else . end) | (if (.top_level_navi|type) == "object" then .top_level_navi |= {"推荐": .["推荐"], "侧边栏": .["侧边栏"], "关注": .["关注"]} else . end) end'
+#进吧页 (JSON 版; ?cmd 的 ProtoBuf 版由 https://raw.githubusercontent.com/zhengque2026/QuantumultX/main/scripts/百度贴吧.js 处理): 删直播融合/活动头/直播帖/商品横幅
+^https?://(tiebac|c\.tieba)\.baidu\.com/c/f/frs/page$ response-body-json-jq 'if type != "object" then . else (if (.live_fuse_forum|type) == "array" then .live_fuse_forum = [] else . end) | (if (.activityhead|type) == "object" and .activityhead.is_ad then .activityhead = {} else . end) | (if (.thread_list|type) == "array" then .thread_list |= map(select(type != "object" or .ala_info == null)) else . end) | (if (.forum|type) == "object" and (.forum.banner_list|type) == "object" and (.forum.banner_list.app|type) == "array" then .forum.banner_list.app |= map(if type == "object" and (.goods_info|type) == "array" then .goods_info = [] else . end) else . end) end'
+#吧主页帖子列表: 清商品横幅
+^https?://(tiebac|c\.tieba)\.baidu\.com/c/f/frs/threadlist$ response-body-json-jq 'if type == "object" and (.banner_list|type) == "object" and (.banner_list.app|type) == "array" then .banner_list.app |= map(if type == "object" and (.goods_info|type) == "array" then .goods_info = [] else . end) else . end'
+#帖内页: 删直播推荐/楼层外挂件/商品横幅
+^https?://(tiebac|c\.tieba)\.baidu\.com/c/f/pb/page$ response-body-json-jq 'if type != "object" then . else (if (.recom_ala_info|type) == "object" and .recom_ala_info.live_id then .recom_ala_info = null else . end) | (if (.post_list|type) == "array" then .post_list |= map(if type == "object" and .outer_item then .outer_item = null else . end) else . end) | (if (.banner_list|type) == "object" and (.banner_list.app|type) == "array" then .banner_list.app |= map(if type == "object" and (.goods_info|type) == "array" then .goods_info = [] else . end) else . end) | (if (.banner_list|type) == "object" and (.banner_list.pb_banner_ad|type) == "object" and (.banner_list.pb_banner_ad.goods_info|type) == "array" then .banner_list.pb_banner_ad.goods_info = [] else . end) end'
+#推荐页: 清商品横幅/直播帖/直播答疑
+^https?://(tiebac|c\.tieba)\.baidu\.com/c/f/excellent/personalized$ response-body-json-jq 'if type != "object" then . else (if (.banner_list|type) == "object" and (.banner_list.app|type) == "array" then .banner_list.app |= map(if type == "object" and (.goods_info|type) == "array" then .goods_info = [] else . end) else . end) | (if (.thread_list|type) == "array" then .thread_list |= map(select(type != "object" or .ala_info == null)) else . end) | (if .live_answer then .live_answer = null else . end) end'
+#吧内通用 tab: 清商品横幅
+^https?://(tiebac|c\.tieba)\.baidu\.com/c/f/frs/generalTabList$ response-body-json-jq 'if type == "object" and (.app_list|type) == "array" then .app_list |= map(if type == "object" and (.goods_info|type) == "array" then .goods_info = [] else . end) else . end'
+#兴趣分类列表
+^https?://tiebac\.baidu\.com/c/f/forum/getInterestClassList$ reject-dict
+#搜索发现页
+^https?://tiebac\.baidu\.com/c/f/search/discover$ reject-dict
+#搜索起始页
+^https?://tieba\.baidu\.com/mo/q/search/startPage(\?.*)?$ response-body-json-jq 'if type == "object" and (.data|type) == "object" then .data |= ((if (.rank_tab_conf|type) == "array" then .rank_tab_conf = [] else . end) | (if (.list|type) == "array" then .list = [] else . end)) else . end'
+#搜索榜单/综合搜索卡片 (TiebaLite 新增覆盖)
+^https?://tieba\.baidu\.com/mo/q/search/getRankList(\?.*)?$ response-body-json-jq 'if type == "object" and (.data|type) == "object" and (.data.list|type) == "array" then .data.list = [] else . end'
+^https?://tieba\.baidu\.com/mo/q/search/multsearch(\?.*)?$ response-body-json-jq 'if type == "object" and (.data|type) == "object" and (.data.card_list|type) == "array" then .data.card_list |= map(select(type != "object" or (.cardInfo != "hot_topic" and .cardInfo != "guesslikecard" and .cardInfo != "related_user" and .cardInfo != "aiapps")) | if type == "object" and (.data|type) == "object" and (.data.exactMatch|type) == "object" then del(.data.exactMatch.aiapps_list,.data.exactMatch.shop_info) else . end) else . end'
+#个人页: 删度小满/金融/直播/会员横幅等入口, 关摇一摇广告, 宫格和功能区过滤
+^https?://tiebac\.baidu\.com/c/u/user/profile$ response-body-json-jq 'if type != "object" then . else del(.url_map,.user_agent_info,.bubble_info,.duxiaoman_entry,.uc_card,.finance_tab,.vip_banner,.ala_live_info,.recom_naws_list,.duxiaoman,.namoaixud_entry) | (if (.user|type) == "object" then del(.user.consume_info) else . end) | (if (.user|type) == "object" and (.user.shake_ad_switch|type) == "object" then .user.shake_ad_switch.is_show = 0 else . end) | (if (.custom_grid|type) == "array" then .custom_grid |= map(select(type != "object" or (.title != "游戏大厅" and .title != "预约管理" and .title != "领话费" and .title != "短故事"))) else . end) | (if (.zone_info|type) == "array" then .zone_info |= map(select(type != "object" or (.type != "commerce" and .type != "banner" and .type != "game")) | if type == "object" then (if (.common_func|type) == "object" and (.common_func.common_func_noraml|type) == "array" then .common_func.common_func_noraml |= map(select(type != "object" or .name != "创建智能体")) else . end) | (if (.common_func|type) == "object" and (.common_func.common_func_other|type) == "array" then .common_func.common_func_other |= map(select(type != "object" or (.name != "兑换商城" and .name != "印记中心" and ((.name|type) != "string" or (.name | test("贴贝") | not))))) else . end) | (if (.common_func|type) == "object" and (.common_func.common_func_other_new|type) == "array" then .common_func.common_func_other_new |= map(select(type != "object" or (.name != "兑换商城" and .name != "印记中心" and ((.name|type) != "string" or (.name | test("贴贝") | not))))) else . end) else . end) else . end) end'
+#吧内引导热搜
+^https?://tieba\.baidu\.com/c/f/forum/forumGuide$ response-body-json-jq 'if type == "object" and has("hot_search") then .hot_search = [] else . end'
+#搜索发现页 (tieba 域名版)
+^https?://tieba\.baidu\.com/c/f/search/discover$ reject-dict
+#吧相册 (只清空相册字段, 不整条 reject, 比原规则温和)
+^https?://tieba\.baidu\.com/c/f/forum/getForumAlbum$ response-body-json-jq 'if type == "object" and has("forum_album") then .forum_album = [] else . end'
+#吧底部活动卡片/友情吧/活动区域
+^https?://tieba(c)?\.baidu\.com/c/f/frs/frsBottom(\?.*)?$ response-body-json-jq 'if type != "object" then . else del(.card_activity,.friend_forum) | (if (.business_promot|type) == "object" and .business_promot.is_ad then del(.business_promot) else . end) | (if (.activityhead|type) == "object" and .activityhead.is_ad then del(.activityhead) else . end) | (if (.area_data|type) == "array" then .area_data |= map(select(type != "object" or (.area_type != "activity-card" and .area_type != "core-card"))) else . end) end'
+#热门吧
+^http://c\.tieba\.baidu\.com/c/f/forum/hotforum$ reject-dict
+#侧边栏: 删游戏中心/工具/任务/会员横幅/AI 应用
+^https?://tiebac\.baidu\.com/c/f/sidebar/home$ response-body-json-jq 'if type == "object" then del(.game_center,.tools,.task_list,.vip_banner,.aiapps) else . end'
+#ProtoBuf 版信息流/帖内广告 (脚本不可替代, 保留 https://raw.githubusercontent.com/zhengque2026/QuantumultX/main/scripts/百度贴吧.js)
+
+[Script]
+http-response ^https?://(tiebac|c\.tieba)\.baidu\.com/c/(b/ad/adBid|f/(frs/(page|threadlist|generalTabList)|ad/getFeedAd|pb/page|excellent/personalized))\?cmd script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E7%99%BE%E5%BA%A6%E8%B4%B4%E5%90%A7.js, requires-body=true, timeout=10, tag=百度贴吧脚本
+
+[MitM]
+hostname = tiebac.baidu.com, tieba.baidu.com, c.tieba.baidu.com

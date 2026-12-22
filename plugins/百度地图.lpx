@@ -1,0 +1,57 @@
+#!name = 百度地图
+#!desc = 去广告：开屏/附近与我的页推广
+#!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d2/6e/eb/d26eeb68-f424-cbd5-e5fd-b21c42b7604e/appIconLiquid-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
+
+[Rule]
+DOMAIN,afd.baidu.com,REJECT
+DOMAIN,mobads.baidu.com,REJECT
+DOMAIN,tieba-ares.cdn.bcebos.com,REJECT
+DOMAIN,tx-cfg-u1.ubixioe.com,REJECT
+DOMAIN,entry-su1.ubixioe.com,REJECT
+DOMAIN,sdk.1rtb.net,REJECT
+DOMAIN,cdn5.magicacid.cn,REJECT
+DOMAIN,pos.baidu.com,REJECT
+
+[Rewrite]
+#百度地图去广告 (2026-12-21 Joe 原规则 + yisaings 模块转 jq, 纯 reject/jq)
+#host 开头进 [filter_local]
+#电商/打车/酒店广告入口
+^https://ecom\.map\.baidu\.com/ad-ops/ reject-dict
+^https://yongche\.baidu\.com/(gomarketing/api/popup/getentrancecordovaurl|goorder/passenger/(cobuild/pull|operationgirdle|baseinfo))(\?.*)?$ reject-dict
+^https://maphotel\.baidu\.com/(hotel/goextranet/activity/detail|hotel_visible/nearbyfeed)(\?.*)?$ reject-dict
+^https://newclient\.map\.baidu\.com/client/crossmarketing/ reject
+#首页笔记/周边信息流
+^https://newclient\.map\.baidu\.com/feed/govui/rich_content(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= ((if (.posts|type)=="object" then .posts.content=[] else . end)|(if (.themes|type)=="object" then .themes.content=[] else . end)) else . end'
+^https://newclient\.map\.baidu\.com/feed-server/feed/nearby_flow(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data.flow_list=[] | .data.has_more=0 else . end'
+^https://newclient\.map\.baidu\.com/feed-server/nearby/(ads|poi_rec_change)(\?.*)?$ reject-dict
+#活动任务 (保留信封只清 data, 与原脚本一致)
+^https://newclient\.map\.baidu\.com/feed-server/activity/task_init(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data={} else . end'
+#周边 POI 推荐 (仅 nearby_page_home 场景, 与原脚本条件一致)
+^https://newclient\.map\.baidu\.com/feed-server/nearby/poi_rec\?[^#]*nearby_page_home response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= (.xiangxiang_info={} | (if (.query_info|type)=="object" then .query_info.list=[] else . end)) else . end'
+^https://newclient\.map\.baidu\.com/living/nearby/api(\?.*)?$ response-body-json-jq 'if type=="object" and (.Result|type)=="object" and (.Result.cards|type)=="array" then .Result.cards |= map(select(type!="object" or ((.cardName|type)!="string" or (.cardName|test("diamond")|not))) | if type=="object" and (.data|type)=="object" and (.data.feeds|type)=="array" then .data.feeds=[] else . end) else . end'
+#通知栏/悬浮球
+^https://newclient\.map\.baidu\.com/client/noticebar/get(\?.*)?$ response-body-json-jq 'if type=="object" and (.content|type)=="object" and (.content.multi_data|type)=="array" then .content.multi_data=[] else . end'
+^https://newclient\.map\.baidu\.com/widget/floatballadd(\?.*)?$ response-body-json-jq 'if type=="object" and (.result|type)=="object" and (.result.bean|type)=="object" then .result.bean |= (.advert_id=""|.icon_url=""|.widget_title=""|.widget_desc=""|.show_count=0|.show_interval=0|.initial_state=""|.bg_color=""|.ext_param=null) else . end'
+#phpui2 广告位 (type 参数位置不限)
+^https://newclient\.map\.baidu\.com/client/phpui2/.*qt=ads response-body-json-jq 'if type=="object" and (.ads|type)=="object" and (.ads.content|type)=="array" then .ads.content=[] else . end'
+#我的页营销卡 (新旧两个路径)
+^https://newclient\.map\.baidu\.com/(client/)?(usersystem|usercenter)/mine/page(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= ((if (.card_list|type)=="array" then .card_list=[] else . end)|.corner_marks={}|.shop={}|.recommend_car={}|.charge_station={}|.gas_station={}|.finance={}|.gold_coin_card={}|.new_user_entrance={}|.gold={}|.voice_card={}|.voice={}|.sport_card={}|.footPrint={}|.street_view_card={}|(if (.caricon|type)=="object" and (.caricon.list|type)=="array" then .caricon.list=[] else . end)) else . end'
+#AI 推荐/场景入口
+^https://newclient\.map\.baidu\.com/aimode-router/homepage(\?.*)?$ response-body-json-jq 'if type=="object" and (.content|type)=="object" and (.content.components|type)=="array" then .content.components=[] else . end'
+^https://newclient\.map\.baidu\.com/aiagent/aiAgent/scene(\?.*)?$ response-body-json-jq 'if type=="object" and (.result|type)=="object" and (.result.data|type)=="object" and (.result.data.sceneList|type)=="array" then .result.data.sceneList=[] else . end'
+#成长中心/皮肤推荐/赏金任务
+^https://newclient\.map\.baidu\.com/(grow-engine/|virtualassets/skin/ucenterrecommend) reject-dict
+^https://newclient\.map\.baidu\.com/contributor-bus/bounty/tips(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data.detail={} else . end'
+#车主/积分墙入口 (原脚本直接回 {})
+^https://carowner\.baidu\.com/carownerui/api/pass/get(\?.*)?$ reject-dict
+^https://integralwall\.baidu\.com/integralwall/interact/check(\?.*)?$ reject-dict
+#广告配置: 删 nad_/cpc 开关
+^https://afdconf\.baidu\.com/afd/platform(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" and (.data.global|type)=="object" then .data.global |= with_entries(select((.key|startswith("nad_")|not) and (.key|contains("cpc")|not))) else . end'
+#车主配置/统计上报
+^https://appnavi\.baidu\.com/datacenter/group/groupconf(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data={} else . end'
+^https://appnavi\.baidu\.com/statistics/send(\?.*)?$ reject
+^https://newclient\.map\.baidu\.com/(stats/transparent\.gif|client/imap/ulog/ups)(\?.*)?$ reject
+
+[MitM]
+hostname = yongche.baidu.com, ecom.map.baidu.com, maphotel.baidu.com, newclient.map.baidu.com, carowner.baidu.com, integralwall.baidu.com, afdconf.baidu.com, appnavi.baidu.com

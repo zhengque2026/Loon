@@ -1,0 +1,42 @@
+#!name = 闲鱼
+#!desc = 去广告/精简：首页/我的页推广
+#!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7a/a8/d9/7aa8d9a1-d2d0-4acd-9635-8dec08db4182/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+
+[Rewrite]
+#广告下发 (URL 路径 + UA 双条件, 任意 host 含 IP 直连, 只拦闲鱼的 amdc 请求)
+# 原 QX url-and-header 条件: %E9%97%B2%E9%B1%BC（Loon 旧格式无此条件，已按 URL 匹配）
+^http://[^/]+/amdc/mobileDispatch reject
+#开屏广告
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.ads/[^/]+ reject-dict
+#开屏异步广告
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.async\.ads/[^/]+ reject-dict
+#搜索栏填充词
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search\.shade/[^/]+ reject-dict
+#搜索页多余推荐
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.search\.discover/[^/]+ reject-dict
+#搜索页激活推荐
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlemtopsearch\.item\.search\.activate/[^/]+ reject-dict
+#首页闲鱼币入口 / 底部发布球策略
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.user\.strategy\.list/[^/]+ reject-dict
+#买家信息流推广
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.item\.buy\.feeds/[^/]+ reject-dict
+#Spotlight 搜索索引推广配置
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.alibaba\.idle\.spotlight\.groupinfo/[^/]+ reject
+#消息页 / 关注页感兴趣推荐
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.playboy\.recommend/[^/]+ reject-dict
+#关注页圈子横幅
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.(group|circle)\.myself\.banner/[^/]+ reject-dict
+#这些宝贝超好卖
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idle\.item\.resell\.recommendorhotcate/[^/]+ reject-dict
+#用闲鱼币买更便宜信息流
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.idle\.coin\.nextfresh/[^/]+ reject-dict
+#个人页: 删 ability / 回收板块 / 营销卡片板块 (签到红包/游戏/短剧/邀好友) / 等级入口 / 工具里的借钱
+^https://acs\.m\.goofish\.com/gw/mtop\.idle\.user\.page\.my\.adapter/[^/]+ response-body-json-jq 'del(.data.ability) | .data.container.sections |= map(select(((.sectionBizCode//"")|test("^recycle|^card"))|not)) | del(.data.container.sections[].item.level) | walk(if type=="array" then map(select((if type=="object" then (.exContent.title//"") else "" end)!="借钱")) else . end)'
+#首页顶部频道: 下次刷新只留首页/集市/圈子, 删回收/服务代办标签和频道氛围图/标题图/角标图
+^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.circle\.list/[^/]+ response-body-json-jq '.data.next.headList |= map(select(.bizCode!="recycle" and .bizCode!="IDLE_SERVICE")) | (.data.circleList[],.data.next.circleList[]) |= walk(if type=="object" then del(.titleImage,.atmosphereImageUrl,.rightTagImage) else . end)'
+#首页信息流: 只留商品卡片, 金刚区删借钱/领红包/神奇鱼塘/神奇副业/特惠充值/品牌特卖 (想保留哪个就从名单里删哪个)
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.nextfresh/[^/]+ response-body-json-jq '.data.sections |= map(select(.data.cardTypeValue=="Item")) | (.data.homeTopList[].widgets[].widgetDO.channelDOList, .data.widgetReturnDO.widgets[].widgetDO.channelDOList) |= map(select(.title as $t | ["借钱","领红包","神奇鱼塘","神奇副业","特惠充值","品牌特卖"] | index($t) | not))'
+
+[MitM]
+hostname = acs.m.goofish.com, g-acs.m.goofish.com

@@ -1,0 +1,40 @@
+#!name = 美柚
+#!desc = 去广告：开屏/弹窗/推广
+#!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f3/e6/e4/f3e6e42a-4c79-f4ba-9c3d-980bcffe8078/AppIcon-Release-0-0-1x_U007epad-0-11-0-85-220.png/512x512bb.jpg
+
+[Rule]
+DOMAIN,mgo.seeyouyima.com,REJECT
+DOMAIN,ad.seeyouyima.com,REJECT
+DOMAIN,ad-logs.seeyouyima.com,REJECT
+DOMAIN,ab.seeyouyima.com,REJECT
+DOMAIN,jingqi.youzibuy.com,REJECT
+DOMAIN,tequan.seeyouyima.com,REJECT
+DOMAIN,circle.seeyouyima.com,REJECT
+
+[Rewrite]
+#美柚去广告 (2026-12-20 Joe 原规则 + 抓包修订, 纯 reject/jq)
+#host 开头的是分流规则, 进 [filter_local]; ^http 开头的是重写规则
+#配置批量接口
+^https://config-service\.seeyouyima\.com/api/configs/batch(\?.*)?$ reject-200
+#广告位/广告配置 (原规则只拦 getad, config 还在下发广告开关; 两者原响应都是对象)
+^https://axxd\.xmseeyouyima\.com/(v1/getad|config)(\?.*)?$ reject-dict
+#开屏素材/广告位列表 (原响应是数组, 不能用 reject-dict 回 {}, 回空数组)
+^https://axxd\.xmseeyouyima\.com/(pregetad|ad/positions)(\?.*)?$ response-body-json-jq '[]'
+#开屏广告图 (抓包里是 https, 所以 sc 要进 hostname; 若哪天变 http 明文则可去掉)
+^https://sc\.seeyouyima\.com/eimg/adimg/ reject-img
+#通用配置
+^https://common\.seeyouyima\.com/v\d+/conf_list(\?.*)?$ reject
+#启动页广告配置 (configs 多路复用, 只删 launch_page)
+^https://config-service\.seeyouyima\.com/api/configs(\?.*)?$ response-body-json-jq 'if type == "object" and (.data|type) == "object" and (.data.meetyou_app_setting|type) == "object" then .data.meetyou_app_setting |= del(.launch_page) else . end'
+#顶部弹窗
+^https://sub\.seeyouyima\.com/api/v3/top_popups(\?.*)?$ response-body-json-jq '{"code":0,"message":"","data":{}}'
+#我的页 VIP 推广
+^https://sub\.seeyouyima\.com/v\d+/sub/my_vip(\?.*)?$ response-body-json-jq 'if type == "object" and (.data|type) == "object" then .data = {} else . end'
+#我的页圈子入口
+^https://users\.seeyouyima\.com/v\d+/wo(\?.*)?$ response-body-json-jq 'if type == "object" and (.data|type) == "object" then del(.data.circle) else . end'
+#圈子推荐活动卡
+^https://circle\.xmseeyouyima\.com/v\d+/feeds_recommend(\?.*)?$ response-body-json-jq 'if type == "object" and (.data|type) == "object" then del(.data.activity_card) else . end'
+
+[MitM]
+hostname = config-service.seeyouyima.com, axxd.xmseeyouyima.com, sub.seeyouyima.com, common.seeyouyima.com, users.seeyouyima.com, circle.xmseeyouyima.com, sc.seeyouyima.com
