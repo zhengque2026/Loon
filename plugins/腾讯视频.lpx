@@ -16,23 +16,6 @@ DOMAIN,ugccsysw.gtimg.com,REJECT
 DOMAIN,ad.tencentvideo.com,REJECT
 DOMAIN,adstats.tencentvideo.com,REJECT
 
-#广点通
-DOMAIN-SUFFIX,gdt.qq.com,REJECT
-DOMAIN,sdk.e.qq.com,REJECT
-DOMAIN,sdkreport.e.qq.com,REJECT
-DOMAIN,pgdt.gtimg.cn,REJECT
-DOMAIN,pgdt.ugdtimg.com,REJECT
-DOMAIN,adsmind.gdtimg.com,REJECT
-DOMAIN,adsmind.ugdtimg.com,REJECT
-DOMAIN,qzs.gdtimg.com,REJECT
-
-#腾讯通用
-DOMAIN,httpdns.kg.qq.com,REJECT
-DOMAIN,ads.privacy.qq.com,REJECT
-DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net,REJECT
-DOMAIN,ios.bugly.qq.com,REJECT
-DOMAIN-SUFFIX,wxs.qq.com,REJECT
-DOMAIN,iacc.stgw.qq.com,REJECT
 
 [Rewrite]
 #腾讯视频
