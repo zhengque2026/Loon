@@ -1,0 +1,30 @@
+#!name = 淘宝
+#!desc = 去广告：开屏/弹窗/首页推广
+#!date = 2026-12-23
+
+[Rule]
+DOMAIN,hudong.alicdn.com,REJECT
+DOMAIN,unidesk.alicdn.com,REJECT
+DOMAIN,ossgw.alicdn.com,REJECT
+DOMAIN,atoken.m.taobao.com,DIRECT
+DOMAIN,adashx.m.taobao.com,REJECT
+DOMAIN,h-adashx.ut.taobao.com,REJECT
+DOMAIN,adashbc.ut.taobao.com,REJECT
+DOMAIN,adashxgc.ut.taobao.com,REJECT
+DOMAIN,mtl.alibaba-inc.com,REJECT
+DOMAIN-SUFFIX,tanx.com,REJECT
+
+[Rewrite]
+#Rules
+#rewrite
+#开屏和二次进入广告
+# 原 QX url-and-header 条件: %E6%B7%98%E5%AE%9D（Loon 旧格式无此条件，已按 URL 匹配）
+^http:\/\/.+\/amdc\/mobileDispatch reject
+https:\/\/(?:gw|heic)\.alicdn\.com\/imgextra\/i\d\/\d*\/?[\w!]+-\d-(?:octopus|tps)-(?:1080|1125)-\d{4}\.(?:jpg|png)_(?:1\d{3}|9\d{2})x(?:\d|1\d{3}|9\d{2})q[59]0 reject-dict
+#去除弹窗和广告
+^https:\/\/poplayer\.template\.alibaba\.com\/\w+\.json$ reject-dict
+^https:\/\/poplayer\.template\.alibaba\.com\/popcdn\/\d+\/config\.json response-body-json-jq 'del(.res.images,.res.videos,.res.resources,.mainRes.images,.mainRes.videos,.mainRes.resources) | .enable=false'
+^https?:\/\/gw\.alicdn\.com\/imgextra\/i\d+\/[^\/]+_!!\d+-\d+-tps-(720-1280|1080-1920|1125-1602|1242-2208)\.(jpg|png|jpeg)_[^\/]+\.webp reject-dict
+
+[MitM]
+hostname = heic.alicdn.com, poplayer.template.alibaba.com, gw.alicdn.com

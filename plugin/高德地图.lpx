@@ -1,0 +1,69 @@
+#!name = 高德地图
+#!desc = 去广告：打车/搜索/酒店推广
+#!date = 2026-12-23
+
+[Rule]
+DOMAIN,amap-aos-info-nogw.amap.com,REJECT
+DOMAIN,free-aos-cdn-image.amap.com,REJECT
+
+[Rewrite]
+#Rules
+#rewrite
+#阿里平台广告
+# 原 QX url-and-header 条件: AMapiPhone*（Loon 旧格式无此条件，已按 URL 匹配）
+^http:\/\/amdc\.m\.taobao\.com\/amdc\/mobileDispatch reject
+#打车页面底部推广
+^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource\/home reject-dict
+#首页底部ai、探索ai分析
+^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs reject-dict
+#订单页详情底部目的地附近好店推荐
+^https:\/\/m5\.amap\.com\/ws\/info_bff\/rankingCard reject-dict
+#订单页详情打车服务评价
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/remark\/satisfactionConf reject-dict
+#订单页详情底部支付宝推广横幅
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/pay\/web\/paySuccess\/info\/request reject-dict
+#订单页详情底部问题反馈
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/order\/car\/feedback\/get_card_questions reject-dict
+#搜索某地点结果列表广告(麦当劳关键词
+^https:\/\/m5\.amap\.com\/ws\/shield\/search_business\/process\/marketingOperationStructured reject-dict
+#首页地图定位标识路线建议
+^https:\/\/render\.amap\.com\/ws\/render\/api\/data reject-dict
+#搜索结果建议
+^https:\/\/m5\.amap\.com\/ws\/shield\/search_poi\/tips_adv reject-dict
+#打车广告
+^https:\/\/m5-zb\.amap\.com\/ws\/fluorite\/resource reject-dict
+#导航路线详情页底部签到推荐
+^https:\/\/m5\.amap\.com\/ws\/aos\/activity\/bus\/sign\/task reject-dict
+#驾车导航路线打车推广
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/driving reject-dict
+^https:\/\/m5\.amap\.com\/ws\/aos_public_travel\/recommend_plan reject-dict
+#导航路线详情底部的附近推荐
+^https:\/\/ai\.amap\.com\/v1\/ai_rec\/nav_start reject-dict
+#公共交通导航路线列表的顺风车推广
+^https:\/\/m5-zb\.amap\.com\/ws\/boss\/transportation\/diversion\/resource\/bus_only_refresh reject-dict
+#首页地图顶部横幅通知过滤
+^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-assets reject-dict
+#打车页右上角悬浮广告
+^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource reject-dict
+#订单页详情底部广告
+^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource response-body-json-jq 'del(.data.banner, .data.popup)'
+#首页搜索框提示
+^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend response-body-json-jq '.data.shadingWords = {}'
+#开屏广告
+^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? response-body-json-jq '.data.ad |= map(.set.setting.display_time = 0 | .creative |= map(.start_time = 3818332800 | .end_time = 3818419199))'
+#我的页面精简
+^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3\? response-body-json-jq '.data.cardList |= map(select(.dataKey == (["MineNewFootprintCard","MineNewBEntranceCardV4","MineNewBEntranceCardV3"][])))'
+#首页地图图层推广
+^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-aiqs response-body-json-jq '.data.mapBizList |= map(select(IN(.dataKey; "UserAssetsVirtualCard", "FootPrintNewCityDialog", "PoiRecommendVirtualCard", "PersonalRecommendVirtualCard") | not))'
+#高德地图去广告 (GAODEDITU.js 脚本版等价翻译, 纯 jq, 不用脚本)
+#打车页面图标菜单: 清营销皮肤/弹窗/底部banner/分享图标/附近景点, 金刚位只留海外用车/顺风车/城际/代驾
+^https://m5-zb\.amap\.com/ws/boss/car/order/content_info response-body-json-jq 'if .data.lubanData then (if .data.lubanData.skin.dataList then .data.lubanData.skin.dataList = [] else . end) | (if .data.lubanData.kingToolBox.dataList then .data.lubanData.kingToolBox.dataList |= map(select(.biz.id as $id | ["dache_toolbox_taxi_overseas_channel","dache_toolbox_hitch","dache_toolbox_GDIntercity","dache_toolbox_chauffeur"] | index($id))) else . end) | (if .data.lubanData.popup.dataList then .data.lubanData.popup.dataList = [] else . end) | (if .data.lubanData.toolMapBar then .data.lubanData.toolMapBar = {} else . end) | (if .data.lubanData.banner.dataList then .data.lubanData.banner.dataList = [] else . end) else . end | (if .data.matrixData.c3DiversionCard.dataList then .data.matrixData.c3DiversionCard.dataList = [] else . end)'
+#搜索打开目的地详情的广告: 删优惠券/团购/货架/推荐等广告模块及 regions 引用, 地图标记恢复普通样式
+^https://info\.amap\.com/ws/shield/search/poi/detail response-body-json-jq '["CouponBanner","CouponWidget","CouponMiddleBanner","CouponDetailMiddleBanner","CouponFooterStickBanner","CouponPopup","MarketingGoods","poiDetailNewBeltV2","adStoreBigBannerModule","shopStructGift","quickFlashSaleGoodsShelf","poiDetailHotSaleShelf","group_buying_shelf","kaProductMixServiceShelf","packageShelf","dayTripList","scenic_ticket","movie_info","ktvBookingShelf","carRentGroupBuy","carRentNorm","carRentalKaNorm","standardGasPriceShelf","housesShelf","mallNews","brand_shop_bar","enhanceCustomerServicePoiModule","imBottomGuide","image_banner","nearbyRecommendModule","poiDetailWaterFeed","poiDetailWaterFeedTitle","similarShelfRecommend","yellowPageAdRecommendModule","similarShopRecommend","poiDetailNote","commonHkfMiniPortal","activityRecommendation","waterFallFeedTitle","cityCardFeed","hotelList","CouponPush"] as $ad | (if .data.modules then .data.modules |= with_entries(select(.key as $k | $ad | index($k) | not)) else . end) | (if .data.regions then .data.regions |= map_values(if type == "array" then map(select(. as $i | $ad | index($i) | not)) else . end) else . end) | (if .data.meta.vo_meta_info.couponRefreshModules then .data.meta.vo_meta_info.couponRefreshModules = [] else . end) | (if .data.meta.half_hidden_modules then .data.meta.half_hidden_modules |= map(select(. as $i | $ad | index($i) | not)) else . end) | (if .data.modules.poiMapModule.data.map.main_point then .data.modules.poiMapModule.data.map.main_point |= (del(.dynamic_texture) | .card_id = "normal_lottie" | .logo = "") else . end)'
+#搜索结果列表: 删顶部广告模块, 列表只留普通 POI 卡片
+^https://m5\.amap\.com/ws/shield/search_poi/search/sp response-body-json-jq '["BrandBannerCard","CustomerServiceAdEntrances","PrecisionEntrances","CouponBanner","HeaderTipInfo","HeaderTipSection"] as $ad | (if .data.modules then .data.modules |= with_entries(select(.key as $k | $ad | index($k) | not)) else . end) | (if .data.regions.listManage then .data.regions.listManage |= map(select(. as $i | $ad | index($i) | not)) else . end) | (if .data.modules.listResult.data.list then .data.modules.listResult.data.list |= map(select(.card_id == "PoiCardUniversal")) else . end)'
+#酒店页面广告: 区域只留筛选/列表/预订, 删搜索框关键词提示和弹窗
+^https://m5\.amap\.com/ws/info_bff/tradeUnionPortal response-body-json-jq 'if .data.template == "hotelUnionPortal" then (if (.data.regions.content | type) == "array" and (.data.regions.content | length) > 0 then .data.regions.content = ["user_filter_card","filter_tab","hotel_list"] else . end) | (if (.data.regions.other | type) == "array" and (.data.regions.other | length) > 0 then .data.regions.other = [] else . end) | (if (.data.regions.widget | type) == "array" and (.data.regions.widget | length) > 0 then .data.regions.widget = ["operation_widget","hotel_booking"] else . end) | (if .data.modules.user_filter_card.data then .data.modules.user_filter_card.data |= (del(.sug_items_data) | .banner = {}) else . end) | (if .data.modules then del(.data.modules.CouponPopup) else . end) else . end'
+
+[MitM]
+hostname = m5.amap.com, m5-zb.amap.com, info.amap.com, ai.amap.com, render.amap.com

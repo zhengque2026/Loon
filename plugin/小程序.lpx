@@ -1,0 +1,30 @@
+#!name = 小程序
+#!desc = 小程序去广告
+#!date = 2026-12-23
+
+[Rewrite]
+#北京题库
+^https?:\/\/www\.jingshibang\.com\/api\/(store\/setdownload|product\/sendmail\?.*|products\?.*|product\/detail\/.*) response-body-json-jq '.status |= 200 | .price |= "0.00"'
+#etc
+^https?:\/\/gw\.etczs\.net\/api\/marketing\/marketing_plan\/release\/get response-body-json-jq '.data |= with_entries(select(.key == "194"))'
+#九阳
+^https:\/\/aiot\.joyoung\.com\/rms\/business\/v3\/app\/api\/banner\/query\/list response-body-json-jq '.data=[]'
+#麦当劳
+https://api.mcd.cn/bff/portal/richpop/ reject-dict
+#顺丰
+^https:\/\/ucmp\.sf-express\.com\/proxy\/operation-platform\/info-flow-adver\/query reject-dict
+#EMS
+https://ec.ems.com.cn/ecr-exp-web/adPlatform reject-dict
+#携程旅行
+^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916 reject-dict
+#云快充
+^https://hanguw\.ykccn\.com/api/guz/app/index/listAds(\?.*)?$ response-body-json-jq '{"resultCode":"0","resultDesc":"成功","data":[]}'
+^https://hanguw\.ykccn\.com/api/guz/app/index/queryEnterpriseWeChatConfig(\?.*)?$ response-body-json-jq '{"resultCode":"0","resultDesc":"成功","data":null}'
+#成长任务营销卡片
+^https://hanguw\.ykccn\.com/api/guz/app/marketing/user-growth-task/detail(\?.*)?$ response-body-json-jq '{"resultCode":"0","resultDesc":"成功","data":null}'
+#易捷加油
+https://ne.gdsz.sinopec.com/gateway/api/.+./appAdvertising reject-dict
+https://ocrifs.ejoy.sinopec.com/advertitfs/advert reject-dict
+
+[MitM]
+hostname = www.jingshibang.com, gw.etczs.net, aiot.joyoung.com, api.mcd.cn, ucmp.sf-express.com, ec.ems.com.cn, m.ctrip.com, hanguw.ykccn.com, ne.gdsz.sinopec.com, ocrifs.ejoy.sinopec.com

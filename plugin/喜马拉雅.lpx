@@ -1,0 +1,39 @@
+#!name = 喜马拉雅
+#!desc = 去广告：开屏/横幅/推广
+#!date = 2026-12-23
+
+[Rule]
+DOMAIN,gslbali.ximalaya.com,REJECT
+
+[Rewrite]
+#rules
+#屏蔽
+^https?:\/\/.*\.ximalaya.com\/discovery-feed\/focus\/queryF reject-dict
+^https?:\/\/.*\.ximalaya.com\/mobile-playpage\/view\/ reject-dict
+^https?:\/\/.*\.ximalaya.com\/chaos-notice-web\/v1\/message\/preview\/list reject-dict
+^https?:\/\/.*\.ximalaya.com\/social-web\/bottomTabs\/dynamicEntrance\/status reject-dict
+^https?:\/\/.*\.ximalaya.com\/(dog-portal\/checkOld|(child-mobile\/child|aged-mobile\/aged)\/mode\/query) reject-dict
+^https?:\/\/.*\.ximalaya.com\/discovery-feed\/isShowUserGiftPendant reject-dict
+^https?:\/\/.*\.ximalaya.com\/mobile-user\/unread reject-dict
+^https?:\/\/.*\.ximalaya.com/mobile-user/minorProtection/pop reject-dict
+^https?:\/\/.*\.ximalaya.com\/collector\/xl\/v\d reject-dict
+^https?:\/\/.*\.ximalaya.com\/butler-portal\/versionCheck reject-dict
+^https?:\/\/(adse\.wsa|adse|adbehavior|xdcs-collector)\.ximalaya.com\/.* reject-dict
+^https?:\/\/.*\.ximalaya.com\/mobile\/discovery\/v\d\/location reject-dict
+^https?:\/\/.*\.ximalaya.com\/(hub\/)?hotWord reject-dict
+^https?:\/\/.*\.ximalaya.com\/(hub\/)?hotWordBillboard reject-dict
+^https?:\/\/.*\.ximalaya.com\/(hub)?guideWord reject-dict
+^https?:\/\/.*\.ximalaya.com\/api\/v\d\/adRealTime reject-dict
+^https?:\/\/.*\.ximalaya.com\/ting\/(loading|feed|home)? reject-dict
+^https:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-playpage\/playpage\/recommendContentV\d\/ reject-dict
+#jq重写
+^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/discovery-feed\/v\d\/mix\/ response-body-json-jq '.heData |= map(select(.item.list[].bizType != "SceneListenCard"))'
+^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/discovery-category\/customCategories\/ response-body-json-jq '.categoryList |= map(.itemList |= map(select(.title | test("直播|123狂欢节|SVIP"; "i") | not))) | .customCategoryList |= map(select(.title | test("直播|123狂欢节|SVIP"; "i") | not))'
+^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/football-portal\/diff2\/batch\? response-body-json-jq 'del(.json.ad, .json.toc)'
+^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/nexus-web\/v\d\/tabs\/customTabs\? response-body-json-jq '.data.feedTabs |= map(select(.name != "大赛"))'
+^https?:\/\/mobwsa\.ximalaya\.com\/mobile-playpage\/playpage\/tabs\/v2\/ response-body-json-jq 'del(.data.playpage.resourceMap.defaultResource, .data.playpage.resourceMap.playPageTip)'
+^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-user\/v\d\/homePage\/ response-body-json-jq 'del(.data.freeListenV2)'
+^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-user\/v\d\/homePage\/ response-body-json-jq '.data.serviceModule.entrances |= map(select(.name == "全部服务"))'
+
+[MitM]
+hostname = *.ximalaya.com, gslbali.ximalaya.com, 101.91.134.*, 101.91.133.*, 101.91.135.*

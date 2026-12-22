@@ -1,0 +1,50 @@
+#!name = 腾讯
+#!desc = 去广告：开屏/横幅/推广
+#!date = 2026-12-23
+
+[Rule]
+DOMAIN,httpdns.kg.qq.com,REJECT
+DOMAIN,ads.privacy.qq.com,REJECT
+DOMAIN,sdk.e.qq.com,REJECT
+DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net,REJECT
+DOMAIN,ios.bugly.qq.com,REJECT
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
+DOMAIN-SUFFIX,wxs.qq.com,REJECT
+DOMAIN,iacc.stgw.qq.com,REJECT
+DOMAIN,tacc.video.qq.com,REJECT
+DOMAIN,v6-accvideo.wns.qq.com,REJECT
+DOMAIN,accvideo.wns.qq.com,REJECT
+DOMAIN,disp-qryapi.3g.qq.com,REJECT
+DOMAIN,ugd.gtimg.com,REJECT
+DOMAIN,ugcyz.gtimg.com,REJECT
+DOMAIN,ugchsy.gtimg.com,REJECT
+DOMAIN,ugccsysw.gtimg.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN,pgdt.ugdtimg.com,REJECT
+DOMAIN,adsmind.gdtimg.com,REJECT
+DOMAIN,adsmind.ugdtimg.com,REJECT
+DOMAIN,qzs.gdtimg.com,REJECT
+DOMAIN,ad.tencentvideo.com,REJECT
+DOMAIN,adstats.tencentvideo.com,REJECT
+DOMAIN,ad.tencentmusic.com,REJECT
+DOMAIN,adstats.tencentmusic.com,REJECT
+DOMAIN,mc.tencentmusic.com,REJECT
+DOMAIN,qkcdn6-media.tencentmusic.com,REJECT
+DOMAIN,adcdn6.tencentmusic.com,REJECT
+DOMAIN,tmeadkg.y.qq.com,REJECT
+DOMAIN,tmead.y.qq.com,REJECT
+DOMAIN,tmeadquic.y.qq.com,REJECT
+DOMAIN,tmeadbak.y.qq.com,REJECT
+DOMAIN,report.tencentmusic.com,REJECT
+DOMAIN,monitor.music.qq.com,REJECT
+DOMAIN,sdkreport.e.qq.com,REJECT
+
+[Rewrite]
+#腾讯
+#腾讯视频
+#qq音乐
+#腾讯视频 rewrite
+^http:\/\/119\.29\.29\.98(?::[0-9]+)?\/ reject
+^http:\/\/[\d\.:]*\/?(defaultts\.tc|vmind\.qqvideo\.tc)\.qq\.com\/\w+ reject-200
+^http:\/\/apd-(?:[a-z0-9]*)?vlive\.apdcdn\.tc\.qq\.com\/vmind\.qqvideo(\.tc\.qq\.com)?\/\w+ reject-200
+^http:\/\/apd-\w+\.v\.smtcdns\.com\/(defaultts|omts|vmind\.qqvideo)\.tc\.qq\.com\/\w+ reject-200

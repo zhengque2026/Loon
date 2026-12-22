@@ -1,0 +1,90 @@
+#!name = 知乎
+#!desc = 去广告：开屏/信息流推广
+#!date = 2026-12-23
+
+[Rewrite]
+#HTTPDNS直连IP
+^http://182\.61\.194\.7/.*host=api\.zhihu\.com(?:&|$) reject
+#关闭听书、AI 搜索、语音提问、送礼、热评、AI 总结等开关
+^https:\/\/m-cloud\.zhihu\.com\/api\/cloud\/zhihu\/config\/all\? response-body-json-jq 'def drop_keys: {"km_httpdns_new_config_tars":true,"preFetchHttpDns":true,"httpdns_detector_use_concurrent":true,"httpdns_use_memory_cache":true,"httpdns_new_config_tars":true,"coreNetworkConf_useTars":true,"km_coreNetworkConf_useTars":true,"sugarQuicConfig":true,"quic_dns_detect_enable":true,"quicMixAB":true,"quic_downgrade_enable":true,"quic_priority_strategy":true,"quic_check_health_enable":true,"tquic_configuration":true,"networkExprimentList":true,"tars_ab_list":true,"zaSetExtraRequestHeader":true}; if (.data|type)=="object" and (.data.configs|type)=="array" then .data.configs|=map(select((drop_keys[.configKey]//false)|not)|if (.configKey=="is_comment_notification_guide" or .configKey=="home_tabbar_audio_entry" or .configKey=="search_main_cache" or .configKey=="enable_ai_search" or .configKey=="entity_word_to_ai" or .configKey=="feat_ai_search_login" or .configKey=="search_preset_word_add_carousel" or .configKey=="detail_page_donate_gift" or .configKey=="sc_top_hot_comment_percent" or .configKey=="sc_hot_comment_opt" or .configKey=="sc_segcomment_enable" or .configKey=="sc_seglike_enable" or .configKey=="sc_seglike_preload_1" or .configKey=="dev_ai_title" or .configKey=="search_voice_result_global_ability" or .configKey=="search_session_config") then .status=false else . end|if .configKey=="home_tabbar_audio_entry" then .configValue=null else . end|if .configKey=="search_tab_rn" and (.configValue|type)=="object" and (.configValue.rnTabTypeList|type)=="array" then .configValue.rnTabTypeList|=map(select(.!="ai_zhida")) else . end|if (.configValue|type)=="object" then del(.configValue.delayHttpdns,.configValue.dnsParser,.configValue.HTTPDNS) else . end) else . end'
+#开屏/横幅/浮层等商业化广告（含page-info）
+^https:\/\/(api|page-info)\.zhihu\.com\/(commercial_api\/|ad-style-service\/request(\?|$)) reject-dict
+#推送开启引导
+^https:\/\/api\.zhihu\.com\/me\/guides(\?|$) response-body-json-jq '.actions=[]'
+#推送引导策略
+^https:\/\/api\.zhihu\.com\/guide_center\/strategy(\?|$) response-body-json-jq 'if (.data|type)=="object" then .data.strategy_data=[] else . end'
+#盐选推广面板
+^https:\/\/(api|page-info)\.zhihu\.com\/slytherin\/plus_panel_v2(\?|$) response-body-json-jq 'del(.promotion)'
+#优惠券倒计时/勋章弹窗
+^https:\/\/(api|page-info)\.zhihu\.com\/(slytherin\/scene\/coupon_countdown|members\/[^\/]+\/medal_windows)(\?|$) response-body-json-jq '.show=false'
+#盐选场景素材弹窗
+^https:\/\/(api|page-info)\.zhihu\.com\/slytherin\/scenes\/material(\?|$) response-body-json-jq '.data=null'
+#活动推荐弹窗
+^https:\/\/(api|page-info)\.zhihu\.com\/event-center\/recommend\/window(\?|$) response-body-json-jq '.show_window=false'
+#超级优惠券提醒
+^https:\/\/(api|page-info)\.zhihu\.com\/content-promotion\/super-coupon\/remind(\?|$) response-body-json-jq 'if (.data|type)=="object" then .data.show=false else . end'
+#首页Tab：只保留关注/推荐/热榜/圈子
+^https:\/\/api\.zhihu\.com\/root\/tab\/v\d(?:\?.+)?$ response-body-json-jq 'if (.tab_list|type)=="array" then .tab_list|=map(select(.tab_type=="follow" or .tab_type=="recommend" or .tab_type=="hot" or .tab_type=="ring_tab")) else . end'
+#首页推荐流：只保留ComponentCard，并去掉圈子入口
+^https:\/\/api\.zhihu\.com\/topstory\/recommend\? response-body-json-jq 'if (.data|type)=="array" then .data|=map(select(.type=="ComponentCard")|if (.children|type)=="array" then .children|=map(select(.id!="ring")) else . end) else . end'
+#问题页广告信息
+^https:\/\/api\.zhihu\.com\/questions\/\d+\/feeds\? response-body-json-jq 'del(.ad_info)'
+#回答底部其他回答/推荐
+^https:\/\/api\.zhihu\.com\/(simple-)?next-render(\?|$) response-body-json-jq '.paging={is_end:true,is_start:true,next:"",previous:"",totals:0}|.data=[]'
+#内容底部相关推荐瀑布流
+^https:\/\/api\.zhihu\.com\/related_recommend\/feed\/waterfall(\?|$) response-body-json-jq '.data=[]|.paging={is_end:true,is_start:true,next:"",previous:"",totals:0}'
+#评论区氛围满意度调查
+^https:\/\/api\.zhihu\.com\/comment_v\d\/[^\/]+\/\d+\/root_comment\? response-body-json-jq 'del(.atmosphere_voting_config)'
+#评论区大家在讨论/作者关注卡
+^https:\/\/api\.zhihu\.com\/comment_v\d\/[^\/]+\/\d+\/list-headers$ response-body-json-jq 'del(.continuous_consumption_module,.content_author)'
+#回答/文章/想法：第三方业务、圈子、悬浮搜索、热评、听书入口、正文卡片
+^https:\/\/(api|page-info)\.zhihu\.com\/(articles|answers|pins)\/v\d\/\d+(?:\?.*)?$ response-body-json-jq 'del(.third_business,.ring_info,.interaction_bar_plugins,.float_search_word,.top_hot_comment,.hot_comment,.podcast_audio_enter)|if (.structured_content|type)=="object" and (.structured_content.segments|type)=="array" then .structured_content.segments|=map(select(.type!="card")) else . end'
+#播客页横幅
+^https:\/\/api\.zhihu\.com\/podcasts\/hub\/v\d$ response-body-json-jq 'del(.banners)'
+#搜索框预设热词
+^https:\/\/api\.zhihu\.com\/search\/preset_words\? response-body-json-jq 'if (.preset_words|type)=="object" then .preset_words.words=[] else . end|.words=[]'
+#猜你想搜Tab页
+^https:\/\/api\.zhihu\.com\/search\/recommend_query\/v\d\/tabs(\?|$) response-body-json-jq '.data=[]'
+#猜你想搜
+^https:\/\/api\.zhihu\.com\/search\/recommend_query\/v\d\? response-body-json-jq 'if (.recommend_queries|type)=="object" then .recommend_queries.queries=[] else . end|.switch_off=true'
+#大家都在搜/热搜榜
+^https:\/\/api\.zhihu\.com\/search\/hot_search(\?|$) response-body-json-jq '.hot_search_queries=[]|.request_hash_id=""|.attached_info=""'
+#搜索结果AI搜索Tab
+^https:\/\/api\.zhihu\.com\/search\/tabs(\?|$) response-body-json-jq 'if (.data|type)=="array" then .data|=map(select(.t!="ai_zhida")) else . end'
+#大家还搜了
+^https:\/\/api\.zhihu\.com\/api\/v\d\/search\/clicked_recommendation(\?|$) response-body-json-jq 'if (.data|type)=="object" then .data.query_list=[] else . end'
+#搜索结果流广告/相关搜索/AI卡片
+^https:\/\/api\.zhihu\.com\/search_v\d(\?|$) response-body-json-jq 'if (.data|type)=="array" then .data|=map(select(.type!="search_advert" and .type!="relevant_query" and .type!="ai_zhida" and (.adjson//null)==null)) else . end'
+#关注页通讯录横幅/推荐关注
+^https:\/\/api\.zhihu\.com\/moments\/contacts(\?|$) response-body-json-jq '.apply_auth_list=[]|.friend_list=[]|.unauthorized_title=""|.sub_title=""|.recommend_follow_text=""|.recommend_follow_more_text=""|.is_hit_ab=false'
+#关注页为你推荐卡片
+^https:\/\/api\.zhihu\.com\/moments_v\d(\?|$) response-body-json-jq 'if (.data|type)=="array" then .data|=map(select(.type!="moments_recommend_followed_group")) else . end'
+#知乎直答知识广场
+^https:\/\/zhida\.zhihu\.com\/ai_ingress\/knowledge\/square\/categories\/feeds(\?|$) reject-dict
+#知乎直答AI对话引导
+^https:\/\/zhida\.zhihu\.com\/ai_ingress\/ai_chat\/guidance$ reject-dict
+#我的页主页卡片
+^https:\/\/www\.zhihu\.com\/api\/v\d\/members\/homepage_card$ reject-dict
+#我的页入口
+^https:\/\/api\.zhihu\.com\/people\/homepage_entry_v\d$ reject-dict
+#知识会员卡片
+^https:\/\/api\.zhihu\.com\/kvip\/right\/my_card\? reject-dict
+#我的页会员入口按钮
+^https:\/\/api\.zhihu\.com\/people\/self$ response-body-json-jq 'del(.vip_info.entrance_new,.vip_info.entrance_v2)'
+#我的页横滑会员卡（旧接口）
+^https:\/\/api\.zhihu\.com\/unlimited\/go\/my_card\/v\d\? reject-dict
+#我的页横滑卡：只去掉盐选/知识会员卡
+^https:\/\/api\.zhihu\.com\/unlimited\/go\/my_card\/all(\?|$) response-body-json-jq 'if (.cards|type)=="array" then .cards|=map(select(.card_type!="svip" and .card_type!="kvip")) else . end'
+#个人主页横滑卡：最近浏览/书架/社交星系/圈子广场
+^https:\/\/api\.zhihu\.com\/people\/[^\/]+\/profile(\?|$) response-body-json-jq 'def drop_keys: {"recent_view":true,"bookshelf":true,"galaxy":true,"ring":true}; if (.widgets|type)=="array" then .widgets|=map(select((drop_keys[.widget_type]//false)|not)) else . end|if (.tags|type)=="array" then .tags|=map(select(.type!="add_info")) else . end'
+#个人主页灵感Tab
+^https:\/\/api\.zhihu\.com\/people\/[^\/]+\/profile\/tab(\?|$) response-body-json-jq 'if (.tabs_v3|type)=="array" then .tabs_v3|=map(select(.key!="inspirations")) else . end'
+#首页侧边栏常逛圈子
+^https:\/\/api\.zhihu\.com\/unify-consumption\/convenient_entrance_panel(\?|$) response-body-json-jq 'if (.tabList|type)=="array" then .tabList|=map(select(.id!="ring")) else . end|if (.tab_list|type)=="array" then .tab_list|=map(select(.id!="ring")) else . end'
+#广告追踪上报
+^https:\/\/sugar\.zhihu\.com\/ad-track\/ reject
+#知乎直答冷启动引导
+^https:\/\/zhida\.zhihu\.com\/ai_ingress\/buddy\/general\/cold_start\/load(\?|$) reject-dict
+
+[MitM]
+hostname = m-cloud.zhihu.com, api.zhihu.com, www.zhihu.com, page-info.zhihu.com, zhida.zhihu.com, sugar.zhihu.com
