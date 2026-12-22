@@ -1,47 +1,15 @@
 #!name = 腾讯视频
-#!desc = 去广告：开屏/贴片/广点通素材域名拦截（无脚本）
+#!desc = 去广告：腾讯视频开屏/横幅/推广
 #!date = 2026-12-23
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/29/bd/0e/29bd0e64-5b83-4e5d-e3ca-bc01b4381cbb/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
 
 [Rule]
-#阻断 l.qq.com QUIC，防止绕过重写
-AND,((DOMAIN-SUFFIX,l.qq.com),(NOT,((DOMAIN,fairplay.l.qq.com))),(PROTOCOL,QUIC)),REJECT-NO-DROP
-
-#核心域名直连，裸 IP 广告/HTTPDNS 旁路拦截
-DOMAIN,i.video.qq.com,DIRECT
-DOMAIN,iacc.qq.com,DIRECT
-DOMAIN,pbaccess.video.qq.com,DIRECT
-DOMAIN,tpbaccess.video.qq.com,DIRECT
-DOMAIN,config.ab.qq.com,DIRECT
-DOMAIN,rdelivery.qq.com,DIRECT
-IP-CIDR,119.29.29.98/32,REJECT-NO-DROP,no-resolve
-IP-CIDR,61.181.203.226/32,REJECT-NO-DROP,no-resolve
-IP-CIDR,113.108.28.233/32,REJECT-NO-DROP,no-resolve
-
-# 3. 私有旁路调度、广点通 / AMS 互动开屏图标 / 阿里 Tanx 开屏素材、互动手势浮层与第三方曝光监测秒断
-DOMAIN,iacc.stgw.qq.com,REJECT-NO-DROP
-DOMAIN,tacc.video.qq.com,REJECT-NO-DROP
-DOMAIN,v6-accvideo.wns.qq.com,REJECT-NO-DROP
-DOMAIN,accvideo.wns.qq.com,REJECT-NO-DROP
-DOMAIN,disp-qryapi.3g.qq.com,REJECT-NO-DROP
-DOMAIN,iacc.rec.qq.com,REJECT-NO-DROP
-DOMAIN,dp3.qq.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,gdt.qq.com,REJECT-NO-DROP
-DOMAIN,pgdt.gtimg.cn,REJECT-NO-DROP
-DOMAIN,pgdt.ugdtimg.com,REJECT-NO-DROP
-DOMAIN,adsmind.gdtimg.com,REJECT-NO-DROP
-DOMAIN,adsmind.ugdtimg.com,REJECT-NO-DROP
-DOMAIN,qzs.gdtimg.com,REJECT-NO-DROP
-DOMAIN,wa.gtimg.com,REJECT-NO-DROP
-DOMAIN,ugd.gtimg.com,REJECT-NO-DROP
-DOMAIN,review.gdtimg.com,REJECT-NO-DROP
-DOMAIN,amsweb-cdn-gz-1258344696.file.myqcloud.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,tanx.com,REJECT-NO-DROP
-DOMAIN-SUFFIX,reachmax.cn,REJECT-NO-DROP
-DOMAIN-SUFFIX,miaozhen.com,REJECT-NO-DROP
-
-#原有规则
 #腾讯视频
+DOMAIN,tacc.video.qq.com,REJECT
+DOMAIN,v6-accvideo.wns.qq.com,REJECT
+DOMAIN,accvideo.wns.qq.com,REJECT
+DOMAIN,disp-qryapi.3g.qq.com,REJECT
+DOMAIN,ugd.gtimg.com,REJECT
 DOMAIN,ugcyz.gtimg.com,REJECT
 DOMAIN,ugchsy.gtimg.com,REJECT
 DOMAIN,ugccsysw.gtimg.com,REJECT
@@ -49,22 +17,26 @@ DOMAIN,ad.tencentvideo.com,REJECT
 DOMAIN,adstats.tencentvideo.com,REJECT
 
 #广点通
+DOMAIN-SUFFIX,gdt.qq.com,REJECT
 DOMAIN,sdk.e.qq.com,REJECT
 DOMAIN,sdkreport.e.qq.com,REJECT
+DOMAIN,pgdt.gtimg.cn,REJECT
+DOMAIN,pgdt.ugdtimg.com,REJECT
+DOMAIN,adsmind.gdtimg.com,REJECT
+DOMAIN,adsmind.ugdtimg.com,REJECT
+DOMAIN,qzs.gdtimg.com,REJECT
 
 #腾讯通用
+DOMAIN,httpdns.kg.qq.com,REJECT
 DOMAIN,ads.privacy.qq.com,REJECT
+DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net,REJECT
+DOMAIN,ios.bugly.qq.com,REJECT
 DOMAIN-SUFFIX,wxs.qq.com,REJECT
+DOMAIN,iacc.stgw.qq.com,REJECT
 
 [Rewrite]
-^http:\/\/119\.29\.29\.98(?::[0-9]+)?\/ reject
-^https?:\/\/(?!fairplay\.)[^\/]+\.l\.qq\.com\/ reject-dict
-^https?:\/\/ossgw\.alicdn\.com\/creatives-assets\/ reject
-^https?:\/\/video-(?:mobile-tech|public)-1258344701\.shiply-cdn\.qq\.com\/reshub\/qqvideo\/(?:app_cold_launch_home_splash_|ams_immediate_wns\/) reject
 #腾讯视频
+^http:\/\/119\.29\.29\.98(?::[0-9]+)?\/ reject
 ^http:\/\/[\d\.:]*\/?(defaultts\.tc|vmind\.qqvideo\.tc)\.qq\.com\/\w+ reject-200
 ^http:\/\/apd-(?:[a-z0-9]*)?vlive\.apdcdn\.tc\.qq\.com\/vmind\.qqvideo(\.tc\.qq\.com)?\/\w+ reject-200
 ^http:\/\/apd-\w+\.v\.smtcdns\.com\/(defaultts|omts|vmind\.qqvideo)\.tc\.qq\.com\/\w+ reject-200
-
-[MitM]
-hostname = *.l.qq.com, -fairplay.l.qq.com, ossgw.alicdn.com, video-mobile-tech-1258344701.shiply-cdn.qq.com, video-public-1258344701.shiply-cdn.qq.com
