@@ -4,7 +4,6 @@
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/30/58/c2/3058c2ea-4962-90f6-fa61-c78e2f68d61b/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
 
 [Rule]
-DOMAIN,httpdns.bilivideo.com,REJECT
 
 [Rewrite]
 #rules

@@ -1,22 +1,13 @@
 #!name = 腾讯视频
-#!desc = 去广告：开屏/信息流/贴片/横幅/推广，底栏样式可调
+#!desc = 去广告：开屏/贴片/广点通素材域名拦截（无脚本）
 #!date = 2026-12-23
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/29/bd/0e/29bd0e64-5b83-4e5d-e3ca-bc01b4381cbb/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
 
-[Argument]
-tabbar = select,"自动","好片","首页+会员+我的","全部",tag=底栏样式,desc=自动（默认）：9.04.66 及以前精简为三格，之后的版本把「好物」换成「好片」
-
 [Rule]
-# 1. 阻断需解密接口的 QUIC，防止 HTTP/3 绕过 MitM（统一用 REJECT-NO-DROP 防高频降级干等）
-AND,((DOMAIN,i.video.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN,iacc.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN,pbaccess.video.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN,tpbaccess.video.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN,config.ab.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN,rdelivery.qq.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+#阻断 l.qq.com QUIC，防止绕过重写
 AND,((DOMAIN-SUFFIX,l.qq.com),(NOT,((DOMAIN,fairplay.l.qq.com))),(PROTOCOL,QUIC)),REJECT-NO-DROP
 
-# 2. 核心解密域名显式走 DIRECT 进 MitM，随后用 no-resolve 0ms 秒断 HTTPDNS 与开屏单点裸 IP QUIC 旁路（不查 DNS，零全局影响）
+#核心域名直连，裸 IP 广告/HTTPDNS 旁路拦截
 DOMAIN,i.video.qq.com,DIRECT
 DOMAIN,iacc.qq.com,DIRECT
 DOMAIN,pbaccess.video.qq.com,DIRECT
@@ -62,10 +53,7 @@ DOMAIN,sdk.e.qq.com,REJECT
 DOMAIN,sdkreport.e.qq.com,REJECT
 
 #腾讯通用
-DOMAIN,httpdns.kg.qq.com,REJECT
 DOMAIN,ads.privacy.qq.com,REJECT
-DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net,REJECT
-DOMAIN,ios.bugly.qq.com,REJECT
 DOMAIN-SUFFIX,wxs.qq.com,REJECT
 
 [Rewrite]
@@ -74,15 +62,9 @@ DOMAIN-SUFFIX,wxs.qq.com,REJECT
 ^https?:\/\/ossgw\.alicdn\.com\/creatives-assets\/ reject
 ^https?:\/\/video-(?:mobile-tech|public)-1258344701\.shiply-cdn\.qq\.com\/reshub\/qqvideo\/(?:app_cold_launch_home_splash_|ams_immediate_wns\/) reject
 #腾讯视频
-^http:\/\/119\.29\.29\.98(?::[0-9]+)?\/ reject
 ^http:\/\/[\d\.:]*\/?(defaultts\.tc|vmind\.qqvideo\.tc)\.qq\.com\/\w+ reject-200
 ^http:\/\/apd-(?:[a-z0-9]*)?vlive\.apdcdn\.tc\.qq\.com\/vmind\.qqvideo(\.tc\.qq\.com)?\/\w+ reject-200
 ^http:\/\/apd-\w+\.v\.smtcdns\.com\/(defaultts|omts|vmind\.qqvideo)\.tc\.qq\.com\/\w+ reject-200
 
-[Script]
-http-request ^https?:\/\/(?:i|t?pbaccess)\.video\.qq\.com\/(?:$|trpc\.[^?]*)(?:\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E8%85%BE%E8%AE%AF%E8%A7%86%E9%A2%91.js, requires-body=true, binary-body-mode=true, timeout=10, argument=[{tabbar}], tag=腾讯视频请求去广告
-http-response ^https?:\/\/(?:i\.video\.qq\.com\/|(?:t?pbaccess)\.video\.qq\.com\/(?:$|trpc\.[^?]*)|iacc\.qq\.com\/|config\.ab\.qq\.com\/tab\/(?:GetTabRemoteConfig|GetTabToggle))(?:\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E8%85%BE%E8%AE%AF%E8%A7%86%E9%A2%91.js, requires-body=true, binary-body-mode=true, timeout=10, argument=[{tabbar}], tag=腾讯视频二进制去广告
-http-response ^https:\/\/rdelivery\.qq\.com\/v1\/sdkconfig\/get(?:\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E8%85%BE%E8%AE%AF%E8%A7%86%E9%A2%91.js, requires-body=true, timeout=10, argument=[{tabbar}], tag=腾讯视频配置去广告
-
 [MitM]
-hostname = i.video.qq.com, pbaccess.video.qq.com, tpbaccess.video.qq.com, iacc.qq.com, config.ab.qq.com, rdelivery.qq.com, *.l.qq.com, -fairplay.l.qq.com, ossgw.alicdn.com, video-mobile-tech-1258344701.shiply-cdn.qq.com, video-public-1258344701.shiply-cdn.qq.com
+hostname = *.l.qq.com, -fairplay.l.qq.com, ossgw.alicdn.com, video-mobile-tech-1258344701.shiply-cdn.qq.com, video-public-1258344701.shiply-cdn.qq.com
