@@ -1,6 +1,7 @@
 #!name = 百度地图
 #!desc = 去广告：开屏/附近与我的页推广
 #!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d2/6e/eb/d26eeb68-f424-cbd5-e5fd-b21c42b7604e/appIconLiquid-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
 
 [Rule]
 DOMAIN,afd.baidu.com,REJECT

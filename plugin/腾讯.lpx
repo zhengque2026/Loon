@@ -1,6 +1,7 @@
 #!name = 腾讯
 #!desc = 去广告：开屏/横幅/推广
 #!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/29/bd/0e/29bd0e64-5b83-4e5d-e3ca-bc01b4381cbb/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-85-220.png/512x512bb.jpg
 
 [Rule]
 DOMAIN,httpdns.kg.qq.com,REJECT

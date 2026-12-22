@@ -1,6 +1,7 @@
 #!name = 中国联通
 #!desc = 去广告：开屏/弹窗/首页与我的页推广
 #!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/98/31/a9/9831a9c9-10b2-d431-1b4f-4c7fc4044f1f/AppIcon-0-0-1x_U007epad-0-11-0-85-220.png/512x512bb.jpg
 
 [Rule]
 DOMAIN-SUFFIX,smartad.10010.com,REJECT

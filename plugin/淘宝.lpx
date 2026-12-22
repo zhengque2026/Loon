@@ -1,6 +1,7 @@
 #!name = 淘宝
 #!desc = 去广告：开屏/弹窗/首页推广
 #!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ad/3a/7e/ad3a7ee2-b3c3-b25a-d3fa-4e7a38bfacea/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
 
 [Rule]
 DOMAIN,hudong.alicdn.com,REJECT

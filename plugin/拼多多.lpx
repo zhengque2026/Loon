@@ -1,6 +1,7 @@
 #!name = 拼多多
 #!desc = 去广告：开屏/弹窗/推广
 #!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/eb/2a/b4/eb2ab478-e2b2-4c85-a238-47cacea5ff80/AppIcon-0-0-1x_U007emarketing-0-8-0-0-85-220.png/512x512bb.jpg
 
 [Rule]
 DOMAIN,commimg.pddpic.com,REJECT

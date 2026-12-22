@@ -1,6 +1,7 @@
 #!name = 高德地图
 #!desc = 去广告：打车/搜索/酒店推广
 #!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/db/ab/af/dbabaf38-596b-d2ef-af4d-102f25082729/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
 
 [Rule]
 DOMAIN,amap-aos-info-nogw.amap.com,REJECT

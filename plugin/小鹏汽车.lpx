@@ -1,6 +1,7 @@
 #!name = 小鹏汽车
 #!desc = 去广告/精简
 #!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/b4/2d/3a/b42d3a64-9b0c-3f15-745d-70bfef308032/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
 
 [Rewrite]
 #弹窗广告

@@ -1,6 +1,7 @@
 #!name = 小红书
 #!desc = 去广告/精简：信息流/搜索推广，保留下载增强
 #!date = 2026-12-23
+#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/8b/ed/d6/8bedd67e-7aa5-1b70-74ef-248d0a9d8e44/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
 
 [Rule]
 DOMAIN,gslb.xiaohongshu.com,REJECT
@@ -35,11 +36,11 @@ DOMAIN,t-ads.xiaohongshu.com,REJECT
 #评论区 live 图/视频下载缓存 (原规则缺失, 脚本里有分支却永远触发不了)
 
 [Script]
-http-response ^https?://(edith|rec|www)\.xiaohongshu\.com/api/sns/v\d+/note/(imagefeed|feed|live_photo/save)(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/小红书.js, requires-body=true, timeout=10, tag=小红书脚本
-http-response ^https?://(edith|rec|www)\.xiaohongshu\.com/api/sns/v\d+/note/videofeed(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/小红书.js, requires-body=true, timeout=10, tag=小红书脚本
-http-response ^https?://(edith|rec|www)\.xiaohongshu\.com/api/sns/v\d+/note/video/save(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/小红书.js, requires-body=true, timeout=10, tag=小红书脚本
-http-response ^https?://edith\.xiaohongshu\.com/api/sns/v\d+/note/comment/(list|sub_comments)(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/小红书.js, requires-body=true, timeout=10, tag=小红书脚本
-http-response ^https?://edith\.xiaohongshu\.com/api/sns/v\d+/interaction/comment/video/download(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/小红书.js, requires-body=true, timeout=10, tag=小红书脚本
+http-response ^https?://(edith|rec|www)\.xiaohongshu\.com/api/sns/v\d+/note/(imagefeed|feed|live_photo/save)(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E5%B0%8F%E7%BA%A2%E4%B9%A6.js, requires-body=true, timeout=10, tag=小红书脚本
+http-response ^https?://(edith|rec|www)\.xiaohongshu\.com/api/sns/v\d+/note/videofeed(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E5%B0%8F%E7%BA%A2%E4%B9%A6.js, requires-body=true, timeout=10, tag=小红书脚本
+http-response ^https?://(edith|rec|www)\.xiaohongshu\.com/api/sns/v\d+/note/video/save(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E5%B0%8F%E7%BA%A2%E4%B9%A6.js, requires-body=true, timeout=10, tag=小红书脚本
+http-response ^https?://edith\.xiaohongshu\.com/api/sns/v\d+/note/comment/(list|sub_comments)(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E5%B0%8F%E7%BA%A2%E4%B9%A6.js, requires-body=true, timeout=10, tag=小红书脚本
+http-response ^https?://edith\.xiaohongshu\.com/api/sns/v\d+/interaction/comment/video/download(\?.*)?$ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E5%B0%8F%E7%BA%A2%E4%B9%A6.js, requires-body=true, timeout=10, tag=小红书脚本
 
 [MitM]
 hostname = edith.xiaohongshu.com, www.xiaohongshu.com, ci.xiaohongshu.com, rec.xiaohongshu.com, so.xiaohongshu.com
