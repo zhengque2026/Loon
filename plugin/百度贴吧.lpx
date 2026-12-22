@@ -4,7 +4,8 @@
 #!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ad/fd/5f/adfd5fd0-3762-2b33-8af8-473684f8886a/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/512x512bb.jpg
 
 [Rule]
-IP-CIDR,180.76.76.200/32,REJECT,no-resolve
+DOMAIN,180.76.76.200,REJECT-DROP
+IP-CIDR,180.76.76.200/32,REJECT-DROP,no-resolve
 
 [Rewrite]
 #百度贴吧净化 v2 (Joe 原规则 + nekosayax/app2smile/ZenmoFeiShi 更新模块合并, 2026-12-19; 2026-12-22 对照 TiebaLite 修订, 不要与 Lite 原版规则叠加)
