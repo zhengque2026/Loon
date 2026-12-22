@@ -38,10 +38,7 @@ DOMAIN,adsmind.ugdtimg.com,REJECT
 DOMAIN,qzs.gdtimg.com,REJECT
 
 #腾讯通用
-DOMAIN,httpdns.kg.qq.com,REJECT
 DOMAIN,ads.privacy.qq.com,REJECT
-DOMAIN,apd-pcdnwxlogin.teg.tencent-cloud.net,REJECT
-DOMAIN,ios.bugly.qq.com,REJECT
 DOMAIN-SUFFIX,wxs.qq.com,REJECT
 DOMAIN,iacc.stgw.qq.com,REJECT
 
