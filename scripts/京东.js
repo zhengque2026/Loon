@@ -1,3 +1,4 @@
+(function () {
 /*
  * 京东去广告 v2 —— 适配京东 App 15.9.50+ 新协议
  * ==================================================
@@ -148,7 +149,7 @@ function cleanPayload(p) {
   // 开屏广告（start / startup 完整配置）
   if (Array.isArray(p.images)) {
     if (p.images.length) { p.images = []; changed = true; }
-    if (p.showTimesDaily !== undefined) { p.showTimesDaily = 0; changed = true; }
+    if (p.showTimesDaily !== undefined && p.showTimesDaily !== 0 && p.showTimesDaily !== '0') { p.showTimesDaily = 0; changed = true; }
   }
 
   // 首页配置 welcomeHome
@@ -168,6 +169,16 @@ function cleanPayload(p) {
   // 引导浮层 / 首页弹窗开关（向上滑动引导、popMessage 等）
   for (const k of ['guideInfo','newUserGuide','guideLayer','floatGuide','bottomGuide','slideGuide','tabGuide','popMessage','popASwitch','areaPopSwitch']) {
     if (p[k] !== undefined) { if (k.indexOf('pop')===0||k.indexOf('area')===0) p[k]=0; else delete p[k]; changed = true; }
+  }
+
+  // 首页 homeConfig 弹窗/引导开关（向上滑动引导图等）
+  if (p.homeConfig && typeof p.homeConfig === 'object') {
+    for (const k of ['popASwitch','areaPopSwitch']) {
+      if (p.homeConfig[k] !== undefined && p.homeConfig[k] !== 0 && p.homeConfig[k] !== '0') { p.homeConfig[k] = 0; changed = true; }
+    }
+    for (const k of ['guideMarketingImg','guideDefaultImg']) {
+      if (p.homeConfig[k]) { p.homeConfig[k] = ''; changed = true; }
+    }
   }
 
   // 新品页 getTabHomeInfo
@@ -214,3 +225,4 @@ let changed = cleanPayload(target);
 if (target !== obj && cleanPayload(obj)) changed = true;
 if (!changed) return $done({});
 return $done({ body: isB64 ? b64EncodeStr(JSON.stringify(obj)) : JSON.stringify(obj) });
+})();
