@@ -84,7 +84,9 @@ const HOMEFLOOR_DEL = [
   'ruleFloat',   // 资质与规则
   'searchIcon',  // 右上角消费券
   'topRotate',   // 左上角 logo
-  'tabBarAtmosphere' // 底部悬浮通栏推广
+  'tabBarAtmosphere', // 底部悬浮通栏推广
+  'banner', 'topBanner', 'brandBanner', 'superBrandDay', // 首页顶部品牌横幅
+  'guide', 'newUserGuide', 'guideLayer', 'floatGuide', 'bottomGuide' // 向上滑动等引导浮层
 ];
 
 // 我的页 iconToolFloor 保留入口（排序用）
@@ -163,6 +165,11 @@ function cleanPayload(p) {
   // 物流页 deliverLayer / orderTrackBusiness
   if (p.bannerInfo !== undefined) { delete p.bannerInfo; changed = true; }
 
+  // 引导浮层 / 首页弹窗开关（向上滑动引导、popMessage 等）
+  for (const k of ['guideInfo','newUserGuide','guideLayer','floatGuide','bottomGuide','slideGuide','tabGuide','popMessage','popASwitch','areaPopSwitch']) {
+    if (p[k] !== undefined) { if (k.indexOf('pop')===0||k.indexOf('area')===0) p[k]=0; else delete p[k]; changed = true; }
+  }
+
   // 新品页 getTabHomeInfo
   if (p.result && typeof p.result === 'object') {
     if (p.result.iconInfo !== undefined) { delete p.result.iconInfo; changed = true; }
@@ -203,6 +210,7 @@ if (!Array.isArray(obj) && obj.data && typeof obj.data === 'object') {
   target = obj.data;
 }
 
-const changed = cleanPayload(target);
+let changed = cleanPayload(target);
+if (target !== obj && cleanPayload(obj)) changed = true;
 if (!changed) return $done({});
 return $done({ body: isB64 ? b64EncodeStr(JSON.stringify(obj)) : JSON.stringify(obj) });

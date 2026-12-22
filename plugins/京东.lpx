@@ -15,10 +15,12 @@
 ^https://storage\.360buyimg\.com/material-video/ reject
 #首页弹窗开关（indexRecommend 响应 popMessage/popASwitch/areaPopSwitch 置 0）
 ^https://api\.m\.jd\.com/client\.action response-body-json-jq 'if has("popMessage") then .popMessage=0 | .popASwitch=0 | .areaPopSwitch=0 else . end'
+#京东: 广告投放接口 (预防性, 异常删此行)
+^https://bdsp-x\.jd\.com/adx/ reject-dict
 #京东: 清理开屏广告、首页推广楼层、物流横幅、我的页面弹窗及推广卡片
 
 [Script]
 http-response ^https:\/\/api\.m\.jd\.com\/client\.action script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E4%BA%AC%E4%B8%9C.js, requires-body=true, timeout=10, tag=京东脚本
 
 [MitM]
-hostname = api.m.jd.com, m*.360buyimg.com, img*.360buyimg.com, storage.360buyimg.com
+hostname = api.m.jd.com, bdsp-x.jd.com, m*.360buyimg.com, img*.360buyimg.com, storage.360buyimg.com
