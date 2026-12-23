@@ -45,7 +45,6 @@ request if ${url} ~= /^http:\/\/amdc\.m\.taobao\.com\/amdc\/mobileDispatch/ && $
 ^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-assets reject-dict
 #打车页右上角悬浮广告/订单页详情底部广告
 ^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource reject-dict
-^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource response-body-json-jq 'if type=="object" and (.data|type)=="object" then del(.data.banner, .data.popup) else . end'
 #首页搜索框提示
 ^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data.shadingWords = {} else . end'
 #开屏广告
