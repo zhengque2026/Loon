@@ -82,7 +82,7 @@ http-response ^https:\/\/m-cloud\.zhihu\.com\/api\/cloud\/zhihu\/config\/all(\?|
 [Rewrite]
 #Joe原有补充
 ^https:\/\/api\.zhihu\.com\/kvip\/right\/my_card(\?|(\?|$)) reject-dict
-^http://182\.61\.194\.7/.*host=api\.zhihu\.com(?:&|$) reject
+^http://182\.61\.194\.7/.*.host=api\.zhihu\.com reject
 ^https:\/\/api\.zhihu\.com\/podcasts\/hub\/v\d(\?|$) response-body-json-jq 'if type=="object" then del(.banners) else . end'
 ^https:\/\/zhida\.zhihu\.com\/ai_ingress\/knowledge\/square\/categories\/feeds(\?|$) reject-dict
 ^https:\/\/zhida\.zhihu\.com\/ai_ingress\/ai_chat\/guidance(\?|$) reject-dict
