@@ -22,7 +22,7 @@
 
 [Script]
 #京东接口清洗脚本（全 client.action 匹配，体内按 functionId 预筛；明文/base64 都处理）
-http-response ^https://api\.m\.jd\.com/client\.action script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E4%BA%AC%E4%B8%9C.js?v=20261223, requires-body=true, timeout=10, tag=京东去广告
+http-response ^https://api\.m\.jd\.com/client\.action script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E4%BA%AC%E4%B8%9C.js?v=20261223-2, requires-body=true, timeout=10, tag=京东去广告
 
 [MitM]
 hostname = api.m.jd.com, bdsp-x.jd.com, m*.360buyimg.com, img*.360buyimg.com, storage.360buyimg.com, mars.jd.com, sh.jd.com, ccc-x.jd.com, uranus.jd.com, saturn.jd.com, perf.m.jd.com, perf-lite.m.jd.com, ex.m.jd.com, cactus.jd.com, h5speed.m.jd.com, cltm.jd.com, anti-sdk-report.m.jd.com, dsap.jd.com, mllog.jd.com, policy.jd.com, sgm-w.jd.com, talos-transfer.jd.com
