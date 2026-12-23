@@ -57,7 +57,7 @@ https:\/\/(?:gw|heic)\.alicdn\.com\/imgextra\/i\d\/\d*\/?[\w!]+-\d-(?:octopus|tp
 ^https?:\/\/gw\.alicdn\.com\/imgextra\/i\d+\/[^\/]+_!!\d+-\d+-tps-(720-1280|1080-1920|1125-1602|1242-2208|1170-2532|1290-2796|1320-2868)\.(jpg|png|jpeg)_[^\/]+\.webp reject-img
 #上游规则
 #广告下发 (新版 if: 任意 host + 淘宝 UA, 按 QX 原样)
-request if ${url} ~= /^http:\/\/.+\/amdc\/mobileDispatch/ && ${request.header['User-Agent']} ~= /(%E6%B7%98%E5%AE%9D|淘宝)/i then reject(200)
+request if ${url} ~= /^http:\/\/.+\/amdc\/mobileDispatch/ && ${request.header['User-Agent']} ~= /%E6%B7%98%E5%AE%9D/ then reject
 ^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ header-replace Accept-Encoding gzip
 ^https?:\/\/(?:(?:guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?|waimai-guide\.ele\.me)\/gw\/ header-del available-dictionary Available-Dictionary x-zstd X-Zstd
 ^https?:\/\/acs\.m\.taobao\.com(?:\.[A-Za-z0-9.-]+)?\/gw\/mtop\.(?:taobao\.(?!idle)|(?:tmall|alibaba|relationrecommend|trade|cainiao|cnmd|cnt|com\.cainiao|alsc|guge)\.) header-replace Accept-Encoding gzip
