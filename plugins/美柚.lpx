@@ -1,7 +1,7 @@
 #!name = 美柚
 #!desc = 去广告：开屏/弹窗/推广
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f3/e6/e4/f3e6e42a-4c79-f4ba-9c3d-980bcffe8078/AppIcon-Release-0-0-1x_U007epad-0-11-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E7%BE%8E%E6%9F%9A.jpg
 
 [Rule]
 DOMAIN,mgo.seeyouyima.com,REJECT

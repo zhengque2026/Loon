@@ -1,7 +1,7 @@
 #!name = 京东
 #!desc = 去广告：开屏/首页楼层/我的页推广
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/d2/f1/2f/d2f12f9e-49e3-6909-6fda-7daf39620866/AppIcon-0-0-1x_U007epad-0-0-0-1-0-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E4%BA%AC%E4%B8%9C.jpg
 
 [Rule]
 #京东: 低频专用上报域名直接拒绝 (不进MitM; 高频mars/sh/anti-sdk保留reject-dict防重试)

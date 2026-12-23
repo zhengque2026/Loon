@@ -1,7 +1,7 @@
 #!name = 斗鱼
 #!desc = 去广告：开屏/直播间悬浮窗/推广
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/f6/b2/55/f6b25573-63c7-4533-8f13-3048394f7a4c/AppIcon-0-0-1x_U007epad-0-1-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E6%96%97%E9%B1%BC.jpg
 
 [Rule]
 DOMAIN,srflx.douyucdn.cn,REJECT

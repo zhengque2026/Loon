@@ -1,7 +1,7 @@
 #!name = 闲鱼
 #!desc = 去广告/精简：首页/我的页推广
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/7a/a8/d9/7aa8d9a1-d2d0-4acd-9635-8dec08db4182/AppIcon-0-0-1x_U007epad-0-1-0-sRGB-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E9%97%B2%E9%B1%BC.jpg
 
 [Rewrite]
 #广告下发 (URL 路径 + UA 双条件, 任意 host 含 IP 直连, 只拦闲鱼的 amdc 请求)

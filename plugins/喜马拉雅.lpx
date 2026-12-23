@@ -1,7 +1,7 @@
 #!name = 喜马拉雅
 #!desc = 去广告：开屏/横幅/推广
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/b4/02/68/b40268df-ab7d-8a16-b13a-b1d356c3f067/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%96%9C%E9%A9%AC%E6%8B%89%E9%9B%85.jpg
 
 [Rule]
 DOMAIN,gslbali.ximalaya.com,REJECT

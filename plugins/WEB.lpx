@@ -1,7 +1,7 @@
 #!name = WEB
 #!desc = 网页去广告：弹窗/横幅注入隐藏
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/9b/4a/12/9b4a12c2-7ea9-9e38-4d4f-f1342b310519/safariCalistoga-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/WEB.jpg
 
 [Rule]
 DOMAIN-SUFFIX,xxxvjmp.com,REJECT

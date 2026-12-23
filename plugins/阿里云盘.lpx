@@ -1,7 +1,7 @@
 #!name = 阿里云盘
 #!desc = 去广告：开屏/横幅/活动
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/39/3a/e9/393ae92d-ab7a-5347-a52a-8a6a4336c08e/AppIcon-0-0-1x_U007epad-0-1-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E9%98%BF%E9%87%8C%E4%BA%91%E7%9B%98.jpg
 
 [Rewrite]
 #阿里云盘

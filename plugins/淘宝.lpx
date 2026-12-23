@@ -1,7 +1,7 @@
 #!name = 淘宝
 #!desc = 去广告：开屏/弹窗/首页金刚区/搜索/我的/购物车/详情/订单，顶栏频道可开关
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/ad/3a/7e/ad3a7ee2-b3c3-b25a-d3fa-4e7a38bfacea/AppIcon-0-0-1x_U007emarketing-0-10-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E6%B7%98%E5%AE%9D.jpg
 
 [Argument]
 hide_home_icon_bar = switch,true,tag=首页隐藏金刚区图标栏,desc=开启后移除首页「新人特惠 / 淘宝秒杀 / 领淘金币 / 阿里拍卖」图标栏

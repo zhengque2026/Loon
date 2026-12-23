@@ -1,7 +1,7 @@
 #!name = 彩云天气
 #!desc = 去广告：开屏/悬浮窗/活动推广
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/88/e8/d9/88e8d91c-3704-57db-a8b0-8a0dcebdefe9/AppIcon-free-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94.jpg
 
 [Rule]
 DOMAIN,ad.cyapi.cn,REJECT

@@ -1,7 +1,7 @@
 #!name = 慢慢买
 #!desc = 去广告：横幅/推广卡片
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/66/0a/3e/660a3e4f-bf0f-959a-9547-3d49d90a8a84/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E6%85%A2%E6%85%A2%E4%B9%B0.jpg
 
 [Rewrite]
 #慢慢买去广告 (2026-12-20 按抓包修订, 纯 reject/jq 无脚本)

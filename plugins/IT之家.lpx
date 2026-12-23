@@ -1,7 +1,7 @@
 #!name = IT之家
 #!desc = 去广告：开屏/横幅/信息流推广
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/49/2f/f6/492ff667-3bdb-a475-4b2b-7c43b172e3a3/AppIcon-0-0-1x_U007epad-0-1-0-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/IT%E4%B9%8B%E5%AE%B6.jpg
 
 [Rewrite]
 #广告流

@@ -1,7 +1,7 @@
 #!name = 小程序
 #!desc = 小程序去广告
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/f3/40/1f/f3401fb5-9ad1-23f8-4494-ab4cdf7931dc/AppIcon-0-0-1x_U007epad-0-1-0-0-sRGB-0-0-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%B0%8F%E7%A8%8B%E5%BA%8F.jpg
 
 [Rewrite]
 #北京题库

@@ -1,7 +1,7 @@
 #!name = 知乎
 #!desc = 去广告：开屏/信息流/搜索/回答/我的，60项细分开关
 #!date = 2026-12-23
-#!icon = https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/07/14/06/0714065f-9380-dc39-6978-f8f12e9b6c63/AppIcon-0-0-1x_U007emarketing-0-7-0-sRGB-85-220.png/512x512bb.jpg
+#!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E7%9F%A5%E4%B9%8E.jpg
 
 [Argument]
 homeClub = switch, true, tag = 首页-活动Tab(CLUB), desc = 隐藏首页顶部 CLUB 等活动标签
