@@ -11,7 +11,7 @@ https://m.ehaier.com/advert reject-dict
 #12123
 https://gab.122.gov.cn/eapp/m/sysquery/adver reject-dict
 #多点
-^https?:\/\/download\.dmallcdn\.com\/.*\.jpg(?:[!?#].*)?$ reject-200
+^https?://download.dmallcdn.com.*.jpg reject-200
 https://download.dmallcdn.com/aladdin reject-200
 https://download.dmallcdn.com/marketing/game-activity-web.+.png reject-200
 #网上国网
