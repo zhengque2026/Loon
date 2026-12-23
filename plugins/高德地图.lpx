@@ -8,6 +8,8 @@ DOMAIN,amap-aos-info-nogw.amap.com,REJECT
 DOMAIN,free-aos-cdn-image.amap.com,REJECT
 
 [Rewrite]
+#广告下发 (新版 if: 高德 UA, 按 QX 原样)
+request if ${url} ~= /^http:\/\/amdc\.m\.taobao\.com\/amdc\/mobileDispatch/ && ${request.header['User-Agent']} ~= /AMapiPhone/ then reject(200)
 #Rules
 #rewrite
 #打车页面底部推广

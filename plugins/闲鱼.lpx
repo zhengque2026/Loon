@@ -4,9 +4,8 @@
 #!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E9%97%B2%E9%B1%BC.jpg
 
 [Rewrite]
-#广告下发 (Loon 无 UA 条件, 收窄为 amdc 域名 host 匹配, 不再任意 host; 同域名其它阿里系 App 也会命中, 高德插件已删同条避免重复)
-# 原 QX url-and-header 条件: %E9%97%B2%E9%B1%BC
-^http://amdc\.(m|wapa)\.taobao\.com/amdc/mobileDispatch reject
+#广告下发 (新版 if: 任意 host + 闲鱼 UA, 按 QX 原样)
+request if ${url} ~= /^http:\/\/[^/]+\/amdc\/mobileDispatch/ && ${request.header['User-Agent']} ~= /(%E9%97%B2%E9%B1%BC|闲鱼)/i then reject(200)
 #开屏广告
 ^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.ads/[^/]+ reject-dict
 #开屏异步广告

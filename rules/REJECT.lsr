@@ -1,6 +1,3 @@
-#httpdns
-DOMAIN-KEYWORD,httpdns,REJECT
-
 #美团
 DOMAIN,flowplus.meituan.net,REJECT
 
