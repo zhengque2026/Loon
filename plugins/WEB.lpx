@@ -40,7 +40,7 @@ DOMAIN-SUFFIX,91porna.com,PROXY
 
 [Rewrite]
 #Missav
-^https://missav\.ai/(?:dm\d+/)?cn(?:/[^?#]*)?(?:\?[^#]*)?$ response-body-replace-regex (?i)</head> <style>a[href^='https://theporndude.com'],a[href*='mycomic'],a[href*='myavlive'],a[href*='bit.ly'],a[href*='/vip'],img[src*='.gif'],iframe[src*='ads'],div[style*='z-index:\x201001'],div[style*='z-index:1001'],ul.space-y-2.mb-4.ml-4.list-disc.text-nord14,div.space-y-5.mb-5,div.under_player,div[style="width:\x20300px;\x20height:\x20250px;"],div:has(>iframe),div:has(>a>iframe),div:has(>div>iframe),div.fixed.right-2.bottom-2{display:none!important;pointer-events:none!important}body{overflow-x:hidden!important}</style><script>(function(){window.open=function(){return\x20null;};})();</script></head>
+^https://missav\.ai/(?:dm\d+/)?cn(?:/[^\/?#]*)?\/?(?:\?[^#]*)?$ response-body-replace-regex (?i)</head> <style>a[href^='https://theporndude.com'],a[href*='mycomic'],a[href*='myavlive'],a[href*='bit.ly'],a[href*='/vip'],img[src*='.gif'],iframe[src*='ads'],div[style*='z-index:\x201001'],div[style*='z-index:1001'],ul.space-y-2.mb-4.ml-4.list-disc.text-nord14,div.space-y-5.mb-5,div.under_player,div[style="width:\x20300px;\x20height:\x20250px;"],div:has(>iframe),div:has(>a>iframe),div:has(>div>iframe),div.fixed.right-2.bottom-2{display:none!important;pointer-events:none!important}body{overflow-x:hidden!important}</style><script>(function(){window.open=function(){return\x20null;};})();</script></head>
 
 #cool18
 

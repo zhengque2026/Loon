@@ -5,7 +5,7 @@
 
 [Rewrite]
 #方太幸福家
-^https:\/\/hsadmin\.fotile\.com\/fotilestyle-happylife\/api\/open\/m\/(?:app\/startup|adver\/content\/code\?[^#]*code=app-(?:tab2-bubble|login-banner|my-banner)[^#]*)(?:\?[^#]*)?$ response-body-json-jq 'if type!="object" then . elif (.data|type)=="object" and (.data.data|type)=="array" then .data.data=[] elif .data!=null then .data=null else . end'
+^https:\/\/hsadmin\.fotile\.com\/fotilestyle-happylife\/api\/open\/m\/(?:app\/startup|adver\/content\/code\?code=app-(?:tab2-bubble|login-banner|my-banner))$ response-body-json-jq 'if type!="object" then . elif (.data|type)=="object" and (.data.data|type)=="array" then .data.data=[] elif .data!=null then .data=null else . end'
 #海尔智家
 https://m.ehaier.com/advert reject-dict
 #12123
@@ -21,7 +21,7 @@ https://wx.jtw.beijing.gov.cn/static/AdConfigIOS.json reject-200
 #北京一卡通
 ^https?:\/\/appprod\.bmac\.com\.cn\/wolf-adplatform\/advertise\/app\/getresources reject-dict
 #不背单词
-^https?://img\.beingfine\.cn/.*\.webp(\?.*)?$ reject-img
+^http://img\.beingfine\.cn/.*webp reject-dict
 
 [MitM]
-hostname = img.beingfine.cn, hsadmin.fotile.com, m.ehaier.com, gab.122.gov.cn, download.dmallcdn.com, csc-service.sgcc.com.cn, wx.jtw.beijing.gov.cn, appprod.bmac.com.cn
+hostname = hsadmin.fotile.com, m.ehaier.com, gab.122.gov.cn, download.dmallcdn.com, csc-service.sgcc.com.cn, wx.jtw.beijing.gov.cn, appprod.bmac.com.cn

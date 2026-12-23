@@ -7,13 +7,12 @@
 DOMAIN,ad.cyapi.cn,REJECT
 
 [Rewrite]
-^https://biz\.cyapi\.cn/(p/v1/entries|p/v1/trial_card/info|v2/product) reject-dict
 #彩云天气去广告 (基于 2026-12-18 开启重写抓包复查修订)
 #开屏/信息流广告下发 (本次抓包未出现, 预防性)
 #活动/广告接口
-^https://wrapper\.cyapi\.cn/v1/activity(\?.*)?$ reject-dict
+^https://wrapper\.cyapi\.cn/v1/activity\? reject-dict
 #首页弹窗/运营活动/个人页/个人服务页活动配置 (四条合并, 统一 reject-dict, 原首页那条 reject 返回 404 更粗暴)
-^https://starplucker\.cyapi\.cn/v3/config/cypage/(home|home_activity|personal|serves_personal)/conditions/local(\?.*)?$ reject-dict
+^https://starplucker\.cyapi\.cn/v3/config/cypage/(home|home_activity|personal|serves_personal)/conditions/local$ reject-dict
 
 [MitM]
-hostname = biz.cyapi.cn, starplucker.cyapi.cn, wrapper.cyapi.cn
+hostname = starplucker.cyapi.cn, wrapper.cyapi.cn
