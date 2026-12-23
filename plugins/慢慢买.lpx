@@ -15,7 +15,7 @@
 #改按响应形状放行: 数组响应(排行榜类)保留, 对象响应(模板配置)清空
 ^https://apapia-sqk\.manmanbuy\.com/index_json\.ashx(\?.*)?$ response-body-json-jq 'if type == "array" then . else {} end'
 #popup 广告浮窗/弹窗
-^https://apapia-config\.manmanbuy\.com/rn_mmb/configNoCache\.json(\?.*)?$ response-body-json-jq 'if type != "object" then . else del(.commonChannel.homeFloat,.commonChannel.zkFloat,.commonChannel.searchFloat,.commonChannel.mineFloat,.commonChannel.trendFloat,.commonChannel.trendFloatTB,.commonChannel.trendFloatJD,.homeChannel.homeAlert) end'
+^https://apapia-config\.manmanbuy\.com/rn_mmb/configNoCache\.json(\?.*)?$ response-body-json-jq 'if type != "object" then . else (if (.commonChannel|type)=="object" then del(.commonChannel.homeFloat,.commonChannel.zkFloat,.commonChannel.searchFloat,.commonChannel.mineFloat,.commonChannel.trendFloat,.commonChannel.trendFloatTB,.commonChannel.trendFloatJD) else . end) | (if (.homeChannel|type)=="object" then del(.homeChannel.homeAlert) else . end) end'
 #广告弹窗: 只保留趋势页必要字段, 带类型守卫不虚构结构
 ^https://apapia-common\.manmanbuy\.com/v1/config(\?.*)?$ response-body-json-jq 'if type == "object" and (.result|type) == "object" then .result |= {trendHomePage: (if (.trendHomePage|type) == "object" then (.trendHomePage | .helpExplain = null) else {helpExplain: null} end), trendDetailPage: (if (.trendDetailPage|type) == "object" then (.trendDetailPage | if (.feedbackedConfig|type) == "object" then .feedbackedConfig |= ((if (.feedbackUploadTest|type) == "object" then .feedbackUploadTest.listBtnText = "上传价格" else . end) | (if (.feedbackUploadDefault|type) == "object" then .feedbackUploadDefault.listBtnText = "上传价格" else . end)) else . end) else .trendDetailPage end)} else . end'
 #首页慢友社区卡片 (mmbqa 问答板块, HomeSeat 插入信息流)

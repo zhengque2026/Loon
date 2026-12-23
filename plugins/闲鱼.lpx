@@ -4,9 +4,9 @@
 #!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E9%97%B2%E9%B1%BC.jpg
 
 [Rewrite]
-#广告下发 (URL 路径 + UA 双条件, 任意 host 含 IP 直连, 只拦闲鱼的 amdc 请求)
-# 原 QX url-and-header 条件: %E9%97%B2%E9%B1%BC（Loon 旧格式无此条件，已按 URL 匹配）
-^http://[^/]+/amdc/mobileDispatch reject
+#广告下发 (Loon 无 UA 条件, 收窄为 amdc 域名 host 匹配, 不再任意 host; 同域名其它阿里系 App 也会命中, 高德插件已删同条避免重复)
+# 原 QX url-and-header 条件: %E9%97%B2%E9%B1%BC
+^http://amdc\.(m|wapa)\.taobao\.com/amdc/mobileDispatch reject
 #开屏广告
 ^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.ads/[^/]+ reject-dict
 #开屏异步广告
@@ -32,11 +32,11 @@
 #用闲鱼币买更便宜信息流
 ^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.idle\.coin\.nextfresh/[^/]+ reject-dict
 #个人页: 删 ability / 回收板块 / 营销卡片板块 (签到红包/游戏/短剧/邀好友) / 等级入口 / 工具里的借钱
-^https://acs\.m\.goofish\.com/gw/mtop\.idle\.user\.page\.my\.adapter/[^/]+ response-body-json-jq 'if (.data|type)=="object" then del(.data.ability) | (if (.data.container.sections|type)=="array" then .data.container.sections |= map(select(((.sectionBizCode//"")|test("^recycle|^card"))|not)) | del(.data.container.sections[].item.level) else . end) | walk(if type=="array" then map(select((if type=="object" then (.exContent.title//"") else "" end)!="借钱")) else . end) else . end'
+^https://acs\.m\.goofish\.com/gw/mtop\.idle\.user\.page\.my\.adapter/[^/]+ response-body-json-jq 'if type=="object" and (.data|type)=="object" then (if (.data|type)=="object" then del(.data.ability) | (if (.data.container.sections|type)=="array" then .data.container.sections |= map(select(((.sectionBizCode//"")|test("^recycle|^card"))|not)) | del(.data.container.sections[].item.level) else . end) | walk(if type=="array" then map(select((if type=="object" then (.exContent.title//"") else "" end)!="借钱")) else . end) else . end) else . end'
 #首页顶部频道: 下次刷新只留首页/集市/圈子, 删回收/服务代办标签和频道氛围图/标题图/角标图
-^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.circle\.list/[^/]+ response-body-json-jq 'if (.data.next.headList|type)=="array" then .data.next.headList |= map(select(.bizCode!="recycle" and .bizCode!="IDLE_SERVICE")) else . end | if (.data.circleList|type)=="array" then .data.circleList[] |= walk(if type=="object" then del(.titleImage,.atmosphereImageUrl,.rightTagImage) else . end) else . end | if (.data.next.circleList|type)=="array" then .data.next.circleList[] |= walk(if type=="object" then del(.titleImage,.atmosphereImageUrl,.rightTagImage) else . end) else . end'
+^https://acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.circle\.list/[^/]+ response-body-json-jq 'if type=="object" and (.data|type)=="object" then (if (.data.next.headList|type)=="array" then .data.next.headList |= map(select(.bizCode!="recycle" and .bizCode!="IDLE_SERVICE")) else . end | if (.data.circleList|type)=="array" then .data.circleList[] |= walk(if type=="object" then del(.titleImage,.atmosphereImageUrl,.rightTagImage) else . end) else . end | if (.data.next.circleList|type)=="array" then .data.next.circleList[] |= walk(if type=="object" then del(.titleImage,.atmosphereImageUrl,.rightTagImage) else . end) else . end) else . end'
 #首页信息流: 只留商品卡片, 金刚区删借钱/领红包/神奇鱼塘/神奇副业/特惠充值/品牌特卖 (想保留哪个就从名单里删哪个)
-^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.nextfresh/[^/]+ response-body-json-jq 'if (.data.sections|type)=="array" then .data.sections |= map(select(.data.cardTypeValue=="Item")) else . end | walk(if type=="object" and (.channelDOList|type)=="array" then .channelDOList |= map(select(.title as $t | ["借钱","领红包","神奇鱼塘","神奇副业","特惠充值","品牌特卖"] | index($t) | not)) else . end)'
+^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlehome\.home\.nextfresh/[^/]+ response-body-json-jq 'if type=="object" and (.data|type)=="object" then (if (.data.sections|type)=="array" then .data.sections |= map(select(.data.cardTypeValue=="Item")) else . end | walk(if type=="object" and (.channelDOList|type)=="array" then .channelDOList |= map(select(.title as $t | ["借钱","领红包","神奇鱼塘","神奇副业","特惠充值","品牌特卖"] | index($t) | not)) else . end)) else . end'
 
 [MitM]
 hostname = acs.m.goofish.com, g-acs.m.goofish.com

@@ -7,7 +7,7 @@
 #弹窗广告
 https://xps11.xiaopeng.com/app/resource/pic/.*.jpg reject-200
 #充电横幅和弹窗
-^https:\/\/chargegateway\.xiaopeng\.com\/v5\/charge\/advert\/matchAdvertItem response-body-json-jq '.data.advertItemListMap.APP_homepage_banner_v2=[]|del(.data.advertItemListMap.APP_homepage_banner,.data.advertItemListMap.APP_homepage_pop)'
+^https:\/\/chargegateway\.xiaopeng\.com\/v5\/charge\/advert\/matchAdvertItem response-body-json-jq 'if type=="object" and (.data|type)=="object" and (.data.advertItemListMap|type)=="object" then .data.advertItemListMap.APP_homepage_banner_v2=[]|del(.data.advertItemListMap.APP_homepage_banner,.data.advertItemListMap.APP_homepage_pop) else . end'
 
 [MitM]
 hostname = xps11.xiaopeng.com, chargegateway.xiaopeng.com

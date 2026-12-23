@@ -3,12 +3,9 @@
 #!date = 2026-12-23
 #!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94.jpg
 
-[Rule]
-DOMAIN,ad.cyapi.cn,REJECT
-
 [Rewrite]
 #彩云天气去广告 (基于 2026-12-18 开启重写抓包复查修订)
-#开屏/信息流广告下发 (原 hostname 有 ad.cyapi.cn 却没有对应规则, 补上; 本次抓包未出现, 预防性)
+#开屏/信息流广告下发 (本次抓包未出现, 预防性)
 ^https://ad\.cyapi\.cn/v2/req\?app_name=weather reject-dict
 #活动/广告接口
 ^https://wrapper\.cyapi\.cn/v1/activity\? reject-dict
@@ -16,4 +13,4 @@ DOMAIN,ad.cyapi.cn,REJECT
 ^https://starplucker\.cyapi\.cn/v3/config/cypage/(home|home_activity|personal|serves_personal)/conditions/local$ reject-dict
 
 [MitM]
-hostname = starplucker.cyapi.cn, ad.cyapi.cn, wrapper.cyapi.cn
+hostname = ad.cyapi.cn, starplucker.cyapi.cn, wrapper.cyapi.cn

@@ -4,7 +4,6 @@
 #!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E7%99%BE%E5%BA%A6%E8%B4%B4%E5%90%A7.jpg
 
 [Rule]
-DOMAIN,180.76.76.200,REJECT-DROP
 IP-CIDR,180.76.76.200/32,REJECT-DROP,no-resolve
 
 [Rewrite]

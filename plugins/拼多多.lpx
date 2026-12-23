@@ -14,7 +14,7 @@ DOMAIN,meta.pinduoduo.com,REJECT
 #rules
 #rewrite
 #拼多多：首页底部导航，仅保留首页、聊天、个人中心（对应原脚本 depth=2）
-^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub(\/refresh)?\? response-body-json-jq 'def edit($d): if type=="object" then (with_entries(.value |= edit($d+1))) as $o | if $d==2 then reduce ["bottom_tabs","buffer_bottom_tabs"][] as $k ($o; if (.[$k]? | type)=="array" then .[$k] |= map(select((.link // "" | tostring | split("?")[0] | split("#")[0]) as $p | ["index.html","chat_list.html","personal.html"] | index($p) != null)) else . end) else $o end elif type=="array" then map(edit($d+1)) else . end; edit(1)'
+^https:\/\/api\.pinduoduo\.com\/api\/alexa\/homepage\/hub(\/refresh)?\? response-body-json-jq 'def edit($d): if type=="object" then (with_entries(.value |= edit($d+1))) as $o | if $d==2 then reduce ["bottom_tabs","buffer_bottom_tabs"][] as $k ($o; if (.[$k]? | type)=="array" then .[$k] |= map(select(type=="object" and (.link|type)=="string" and ((((.link|split("?")[0]) // "") | split("#")[0] // "") as $p | ["index.html","chat_list.html","personal.html"] | index($p) != null))) else . end) else $o end elif type=="array" then map(edit($d+1)) else . end; edit(1)'
 #拼多多：清空 hungary/global 接口中非空的 list 数组（对应原脚本 depth=1）
 ^https:\/\/api\.pinduoduo\.com\/api\/(aquarius|flow)\/hungary\/(window\/)?global\/ response-body-json-jq 'def edit($d): if type=="object" then (with_entries(.value |= edit($d+1))) as $o | if $d==1 and ($o.list? | type)=="array" and ($o.list | length)>0 then $o.list=[] else $o end elif type=="array" then map(edit($d+1)) else . end; edit(1)'
 #拼多多：将首页 newer_index_banner、push_banner 的 valid_data 设为 false（对应原脚本 depth=1）

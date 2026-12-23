@@ -5,13 +5,13 @@
 
 [Rewrite]
 #方太幸福家
-^https:\/\/hsadmin\.fotile\.com\/fotilestyle-happylife\/api\/open\/m\/(?:app\/startup|adver\/content\/code\?code=app-(?:tab2-bubble|login-banner|my-banner))$ response-body-json-jq 'if (.data | type)=="object" and (.data.data | type)=="array" then .data.data=[] elif .data!=null then .data=null else . end'
+^https:\/\/hsadmin\.fotile\.com\/fotilestyle-happylife\/api\/open\/m\/(?:app\/startup|adver\/content\/code\?code=app-(?:tab2-bubble|login-banner|my-banner))$ response-body-json-jq 'if type!="object" then . elif (.data|type)=="object" and (.data.data|type)=="array" then .data.data=[] elif .data!=null then .data=null else . end'
 #海尔智家
 https://m.ehaier.com/advert reject-dict
 #12123
 https://gab.122.gov.cn/eapp/m/sysquery/adver reject-dict
 #多点
-^https?:\/\/download.dmallcdn.com.*.jpg reject-200
+^https?:\/\/download\.dmallcdn\.com\/.*\.jpg(?:[!?#].*)?$ reject-200
 https://download.dmallcdn.com/aladdin reject-200
 https://download.dmallcdn.com/marketing/game-activity-web.+.png reject-200
 #网上国网
