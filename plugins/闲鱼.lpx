@@ -5,7 +5,7 @@
 
 [Rewrite]
 #广告下发 (新版 if: 任意 host + 闲鱼 UA, 按 QX 原样)
-request if ${url} ~= /^http:\/\/[^/]+\/amdc\/mobileDispatch/ && ${request.header['User-Agent']} ~= /%E9%97%B2%E9%B1%BC/ then reject
+request if ${url} ~= /^http:\/\/[^/]+\/amdc\/mobileDispatch/ && ${request.header['User-Agent']} ~= /%E9%97%B2%E9%B1%BC/ then reject(404)
 #开屏广告
 ^https://(g-)?acs\.m\.goofish\.com/gw/mtop\.taobao\.idlecommerce\.splash\.ads/[^/]+ reject-dict
 #开屏异步广告
