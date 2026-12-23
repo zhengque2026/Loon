@@ -155,8 +155,6 @@ if (url.includes("/note/live_photo/save")) {
   }
   if (obj.data?.datas) {
     replaceUrlContent(obj.data.datas, new_data);
-  } else {
-    obj = {"code": 0, "success": true, "msg": "fmz200创建响应体成功", "data": {"datas": new_data}};
   }
   console.log('新body：' + JSON.stringify(obj));
   }
@@ -244,7 +242,7 @@ if (url.includes("/v4/note/videofeed")) {
       }
     }
     // 写入本地持久化缓存
-    $.setdata(JSON.stringify(videoData), "redBookVideoFeed");
+    if (videoData.length) { let _old=[]; try{_old=JSON.parse($.getdata("redBookVideoFeed")||"[]")}catch(e){} const _m=new Map(_old.map(x=>[x.id,x])); videoData.forEach(x=>_m.set(x.id,x)); $.setdata(JSON.stringify([..._m.values()].slice(-200)), "redBookVideoFeed"); }
     console.log(`已缓存普通视频 ${videoData.length} 条`);
   }
 }
