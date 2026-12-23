@@ -402,7 +402,7 @@
     if (s.includes("热销榜") && s.includes("好评榜")) return true;
     if (s.includes("你可能喜欢：") || s.includes("你可能喜欢:")) return true;
     if (isGuessItem) {
-      if (s.includes("\"x_ad\":\"1\"") || (s.includes("TMALL") && !s.includes("¥") && !s.includes("￥") && !s.includes("已售"))) return true;
+      if (s.includes("x_ad:1") || s.includes("\"x_ad\":\"1\"") || (s.includes("TMALL") && !s.includes("¥") && !s.includes("￥") && !s.includes("已售"))) return true;
       return false;
     }
 
@@ -892,7 +892,7 @@
   }
 
   if (lowerUrl.includes("mtop.taobao.wireless.home.") || lowerUrl.includes("newface.awesome") || lowerUrl.includes("newface.stream")) {
-    if (rawBody.startsWith("id:") || rawBody.includes("\nevent:") || rawBody.includes("\r\nevent:")) {
+    if (rawBody.startsWith("id:") || rawBody.startsWith("event:") || rawBody.startsWith("data:") || rawBody.includes("\nevent:") || rawBody.includes("\r\nevent:")) {
       const out = handleSSEBody(rawBody, purifyHomeJson);
       if (out) { $done({ body: out }); return; }
     } else {
@@ -905,7 +905,7 @@
   if (lowerUrl.includes("mtop.taobao.reborn.mclaren") ||
       lowerUrl.includes("mtop.taobao.mclaren.menue") ||
       lowerUrl.includes("mtop.taobao.volvo.mytaobao")) {
-    if (rawBody.startsWith("id:") || rawBody.includes("\nevent:") || rawBody.includes("\r\nevent:")) {
+    if (rawBody.startsWith("id:") || rawBody.startsWith("event:") || rawBody.startsWith("data:") || rawBody.includes("\nevent:") || rawBody.includes("\r\nevent:")) {
       const out = handleSSEBody(rawBody, purifyMineJson);
       if (out) { $done({ body: out }); return; }
     } else {
@@ -1120,7 +1120,7 @@
             lk.includes("tiesale") || lk.includes("shunshoumai") ||
             tp.includes("newbuy_carousel") || tp.includes("sku_v3_carousel_overlay") ||
             tp.includes("close_retention_bubble") || tp.includes("tie_sale") || tp.includes("buyone") ||
-            tp.includes("usp") || tp.includes("retention")) {
+            /(^|_)usp(_|$)/.test(tp) || tp.includes("retention")) {
           delete compMap[k];
           removed.add(k);
           changed = true;
@@ -1303,9 +1303,9 @@
       s.includes('"type":"itemAddCartPopulation"') ||
       s.includes("skuNewUsp") ||
       s.includes("carousel_overlay") ||
-      s.includes("close_retention_bubble");
+      s.includes("close_retention_bubble") || s.includes("uspCard") || s.includes("retrieveBubble") || s.includes("newbuy_carousel") || s.includes("uspcard") || s.includes("retrievebubble");
     if (hasDetailJunk(rawBody)) {
-      if (rawBody.startsWith("id:") || rawBody.includes("\nevent:") || rawBody.includes("\r\nevent:")) {
+      if (rawBody.startsWith("id:") || rawBody.startsWith("event:") || rawBody.startsWith("data:") || rawBody.includes("\nevent:") || rawBody.includes("\r\nevent:")) {
         const out = handleSSEBody(rawBody, purifyDetailJson, hasDetailJunk);
         if (out) { $done({ body: out }); return; }
       } else {

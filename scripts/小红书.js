@@ -138,7 +138,7 @@ if (url.includes("/note/live_photo/save")) {
   // console.log("读取缓存val：" + rsp);
   if (rsp == null || rsp.length === 0) {
     console.log('缓存无内容，返回原body');
-    $done({body: rsp_body});
+    $done({body: rsp_body}); return;
   } else {
   const cache_body = JSON.parse(rsp);
   let new_data = [];
