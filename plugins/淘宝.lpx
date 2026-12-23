@@ -83,4 +83,4 @@ http-response ^https?:\/\/(?:acs|guide-acs|trade-acs)\.m\.taobao\.com(?:\.[A-Za-
 http-response ^https?:\/\/waimai-guide\.ele\.me\/gw\/mtop\.alsc\.(?:eleme\.miniapp\.(?:collection\.)?homepagev1(?:\.meishi)?|channel\.eat\.homepagev1|card\.carddatarecallfacade|newretail\.drug\.channelv1(?:\.collection)?)\/ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/%E6%B7%98%E5%AE%9D.js, requires-body=true, timeout=15, tag=淘宝闪购精简
 
 [MitM]
-hostname = *.gds.alibabadns.com, acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, waimai-guide.ele.me, poplayer.template.alibaba.com, gw.alicdn.com, heic.alicdn.com
+hostname = acs.m.taobao.com.gds.alibabadns.com, guide-acs.m.taobao.com.gds.alibabadns.com, trade-acs.m.taobao.com.gds.alibabadns.com, acs.m.taobao.com, guide-acs.m.taobao.com, trade-acs.m.taobao.com, waimai-guide.ele.me, poplayer.template.alibaba.com, gw.alicdn.com, heic.alicdn.com

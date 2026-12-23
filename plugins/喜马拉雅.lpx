@@ -23,7 +23,7 @@ DOMAIN,gslbali.ximalaya.com,REJECT
 ^https?:\/\/.*\.ximalaya.com\/mobile\/discovery\/v\d\/location reject-dict
 ^https?:\/\/.*\.ximalaya.com\/(hub\/)?hotWord reject-dict
 ^https?:\/\/.*\.ximalaya.com\/(hub\/)?hotWordBillboard reject-dict
-^https?:\/\/.*\.ximalaya.com\/(hub)?guideWord reject-dict
+^https?:\/\/.*\.ximalaya.com\/(hub\/)?guideWord reject-dict
 ^https?:\/\/.*\.ximalaya.com\/api\/v\d\/adRealTime reject-dict
 ^https?:\/\/.*\.ximalaya.com\/ting\/(loading|feed|home)? reject-dict
 ^https:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-playpage\/playpage\/recommendContentV\d\/ reject-dict
@@ -37,4 +37,4 @@ DOMAIN,gslbali.ximalaya.com,REJECT
 ^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-user\/v\d\/homePage\/ response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.serviceModule | type) == "object" and (.data.serviceModule.entrances | type) == "array" then .data.serviceModule.entrances |= map(select(type == "object" and .name == "全部服务")) else . end'
 
 [MitM]
-hostname = *.ximalaya.com, gslbali.ximalaya.com, 101.91.134.*, 101.91.133.*, 101.91.135.*
+hostname = *.ximalaya.com

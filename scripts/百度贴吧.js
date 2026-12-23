@@ -4,13 +4,13 @@ class FrsPageResIdl$Type extends MessageType{constructor(){super("FrsPageResIdl"
 
 const utf8Decoder = new TextDecoder();
 let tiebaArgs = { hideRecForum: 1, hideHotTopic: 1, hideHotDiscuss: 1, hideVideoPost: 1, hideDailyTopic: 1 };
-try { const savedCfg = JSON.parse($prefs.valueForKey("TiebaConfig") || "{}"); for (const k of ["hideRecForum","hideHotTopic","hideHotDiscuss","hideVideoPost","hideDailyTopic"]) if (k in savedCfg) tiebaArgs[k] = savedCfg[k] ? 1 : 0; } catch (e) {}
+try { const savedCfg = JSON.parse((typeof $prefs!=="undefined"?$prefs.valueForKey("TiebaConfig"):(typeof $persistentStore!=="undefined"?$persistentStore.read("TiebaConfig"):null)) || "{}"); for (const k of ["hideRecForum","hideHotTopic","hideHotDiscuss","hideVideoPost","hideDailyTopic"]) if (k in savedCfg) tiebaArgs[k] = savedCfg[k] ? 1 : 0; } catch (e) {}
 const resStatus = $response.statusCode;
 if(resStatus !== 200) {
     $done({});
 } else {
     const url = $request.url;
-    const binaryBody = new Uint8Array($response.bodyBytes);
+    const binaryBody = new Uint8Array($response.bodyBytes||$response.body);
     let body;
 
     if (url.includes("frs/page")) {
@@ -140,7 +140,7 @@ if(resStatus !== 200) {
         body = GeneralTabListResIdl.toBinary(generalTabListResIdlObj);
     }
 
-    if (body) { $done({ bodyBytes: body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength) }); } else { $done({}); }
+    if (body) { (()=>{const _b=body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength); $done(typeof $loon!=="undefined"?{body:new Uint8Array(_b)}:{bodyBytes:_b});})(); } else { $done({}); }
 }
 
 function removeGoodsInfo(app) {
