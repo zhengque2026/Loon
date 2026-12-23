@@ -45,10 +45,10 @@ DOMAIN-SUFFIX,91porna.com,PROXY
 #cool18
 
 #黄果短剧
-^https://huangguoai\.com(?:/(?!api/|static/)(?:[^/?#]+/)*[^/?#.]*(?:\.html?)?/?)?(?:\?[^#]*)?$ response-body-replace-regex (?i)<\/head> <style>html,body{overflow-y:auto!important;position:static!important;top:auto!important;height:auto!important;min-height:100%!important}.hg-hero,.hg-ssp-slot,.hg-ssp-pause,.home-popup,[data-home-popup],.hg-fab__dlwrap{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}</style></head>
+^https://huangguoai\.com(?:/(?!api/|static/)(?:[^/?#]+/)*[^/?#]*(?:\.html?)?/?)?(?:\?[^#]*)?$ response-body-replace-regex (?i)<\/head> <style>html,body{overflow-y:auto!important;position:static!important;top:auto!important;height:auto!important;min-height:100%!important}.hg-hero,.hg-ssp-slot,.hg-ssp-pause,.home-popup,[data-home-popup],.hg-fab__dlwrap{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}</style></head>
 
 #91porna
-^https://91porna\.com(?:/(?!api/|static/)(?:[^/?#]+/)*[^/?#.]*(?:\.html?)?/?)?(?:\?[^#]*)?$ response-body-replace-regex (?i)<\/head> <style>.ssp-layout,.ssp-overlay-popup,.ssp-overlay-popup-slot,.ssp-player-ads,[data-ssp-style-role=player-overlay-card],[data-ssp-style-role=player-inline-pause],.ai-list-banner,.ai-list-ad-icons,[data-ssp-modal-root],[data-ssp-sdk-fullscreen],[data-ssp-sdk-popup-overlay],.modal-backdrop,#tip_modal,.dx-overlay{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.modal-open{overflow:auto!important}</style></head>
+^https://91porna\.com(?:/(?!api/|static/)(?:[^/?#]+/)*[^/?#]*(?:\.html?)?/?)?(?:\?[^#]*)?$ response-body-replace-regex (?i)<\/head> <style>.ssp-layout,.ssp-overlay-popup,.ssp-overlay-popup-slot,.ssp-player-ads,[data-ssp-style-role=player-overlay-card],[data-ssp-style-role=player-inline-pause],.ai-list-banner,.ai-list-ad-icons,[data-ssp-modal-root],[data-ssp-sdk-fullscreen],[data-ssp-sdk-popup-overlay],.modal-backdrop,#tip_modal,.dx-overlay{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.modal-open{overflow:auto!important}</style></head>
 
 [MitM]
 hostname = missav.ai, huangguoai.com, 91porna.com

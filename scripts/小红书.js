@@ -314,7 +314,6 @@ if (url.includes("/v6/homefeed")) {
 
 // 加载评论区
 if (url.includes("/api/sns/v5/note/comment/list?") || url.includes("/api/sns/v3/note/comment/sub_comments?")) {
-  replaceRedIdWithFmz200(obj.data);
   let livePhotos = [];
   let commentVideos = [];
   let note_id = "";
@@ -455,7 +454,7 @@ function imageEnhance(jsonStr) {
   console.log(`Image Quality: ${imageQuality}`);
   if (imageQuality === "original") { // 原始分辨率，PNG格式的图片，占用空间比较大
     console.log("画质设置为-原始分辨率");
-    jsonStr = jsonStr.replace(/\?imageView2\/2[^&]*(?:&redImage\/frame\/0)/, "?imageView2/0/format/png&redImage/frame/0");
+    jsonStr = jsonStr.replace(/\?imageView2\/2[^&]*(?:&redImage\/frame\/0)/g, "?imageView2/0/format/png&redImage/frame/0");
   } else { // 高像素输出
     console.log("画质设置为-高像素输出");
     const regex1 = /imageView2\/2\/w\/\d+\/format/g;
