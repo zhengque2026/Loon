@@ -24,4 +24,4 @@ https://wx.jtw.beijing.gov.cn/static/AdConfigIOS.json reject-200
 ^https?://img\.beingfine\.cn/.*\.webp(\?.*)?$ reject-img
 
 [MitM]
-hostname = hsadmin.fotile.com, m.ehaier.com, gab.122.gov.cn, download.dmallcdn.com, csc-service.sgcc.com.cn, wx.jtw.beijing.gov.cn, appprod.bmac.com.cn
+hostname = img.beingfine.cn, hsadmin.fotile.com, m.ehaier.com, gab.122.gov.cn, download.dmallcdn.com, csc-service.sgcc.com.cn, wx.jtw.beijing.gov.cn, appprod.bmac.com.cn
