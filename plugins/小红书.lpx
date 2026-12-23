@@ -1,10 +1,9 @@
 #!name = 小红书
 #!desc = 去广告/精简：信息流/搜索推广，保留下载增强
-#!date = 2026-12-23
+#!date = 2026-12-24
 #!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%B0%8F%E7%BA%A2%E4%B9%A6.jpg
 
 [Rule]
-DOMAIN,gslb.xiaohongshu.com,REJECT
 DOMAIN,ads-img-al.xhscdn.com,REJECT
 DOMAIN,ads-img-qc.xhscdn.com,REJECT
 DOMAIN,ads-video-al.xhscdn.com,REJECT

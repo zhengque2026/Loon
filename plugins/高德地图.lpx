@@ -1,6 +1,6 @@
 #!name = 高德地图
 #!desc = 去广告：打车/搜索/酒店推广
-#!date = 2026-12-23
+#!date = 2026-12-24
 #!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E9%AB%98%E5%BE%B7%E5%9C%B0%E5%9B%BE.jpg
 
 [Rule]
@@ -12,8 +12,6 @@ DOMAIN,free-aos-cdn-image.amap.com,REJECT
 request if ${url} ~= /^http:\/\/amdc\.m\.taobao\.com\/amdc\/mobileDispatch/ && ${request.header['User-Agent']} ~= /AMapiPhone/ then reject(404)
 #Rules
 #rewrite
-#打车页面底部推广
-^https:\/\/m5-zb\.amap\.com\/ws\/promotion-web\/resource\/home reject-dict
 #首页底部ai、探索ai分析
 ^https:\/\/ai\.amap\.com\/v1\/ai_rec\/home_qs reject-dict
 #订单页详情底部目的地附近好店推荐
