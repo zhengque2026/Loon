@@ -139,7 +139,7 @@ if (url.includes("/note/live_photo/save")) {
   if (rsp == null || rsp.length === 0) {
     console.log('缓存无内容，返回原body');
     $done({body: rsp_body});
-  }
+  } else {
   const cache_body = JSON.parse(rsp);
   let new_data = [];
   for (const images of cache_body) {
@@ -152,12 +152,13 @@ if (url.includes("/note/live_photo/save")) {
       new_data.push(item);
     }
   }
-  if (obj.data.datas) {
+  if (obj.data?.datas) {
     replaceUrlContent(obj.data.datas, new_data);
   } else {
     obj = {"code": 0, "success": true, "msg": "fmz200创建响应体成功", "data": {"datas": new_data}};
   }
   console.log('新body：' + JSON.stringify(obj));
+  }
 } 
 
 if (url.includes("/note/widgets")) {
@@ -412,7 +413,7 @@ if (url.includes("/api/sns/v1/interaction/comment/video/download?")) {
   const commitsCache = $.getdata("fmz200.xiaohongshu.comments.rsp");
   const commitsVideoCache = $.getdata("fmz200.xiaohongshu.comments.videos.rsp");
   console.log("读取缓存val：" + commitsCache);
-  console.log("目标video_id：" + obj.data.video.video_id);
+  console.log("目标video_id：" + obj.data?.video?.video_id);
   if (commitsCache) {
     let commitsRsp = JSON.parse(commitsCache);
     if (commitsRsp.livePhotos.length > 0 && obj.data?.video) {
@@ -425,7 +426,7 @@ if (url.includes("/api/sns/v1/interaction/comment/video/download?")) {
         }
       }
     }
-  } else if (commitsVideoCache){
+  } if (commitsVideoCache){
     let commitsVideoRsp = JSON.parse(commitsVideoCache);
     if (commitsVideoRsp.videos.length > 0 && obj.data?.video) {
       for (const item of commitsVideoRsp.videos) {
@@ -438,7 +439,7 @@ if (url.includes("/api/sns/v1/interaction/comment/video/download?")) {
       }
     }
   } else {
-    console.log(`没有[${obj.data?.video.video_id}]的无水印地址`);
+    console.log(`没有[${obj.data?.video?.video_id}]的无水印地址`);
   }
 }
 
@@ -571,7 +572,7 @@ function extractLivePhotos(pictures, livePhotos, commentId, prefix = "") {
   console.log(`${prefix}comment_id: ` + commentId);
   for (const picture of pictures) {
     if (picture.video_id) {
-      const picObj = JSON.parse(picture.video_info);
+      let picObj; try { picObj = JSON.parse(picture.video_info); } catch(e) { continue; }
       const bestStream = selectBestStream(picObj.stream?.h265, picObj.stream?.h264);
       if (bestStream?.master_url) {
         console.log(`${prefix}video_id：` + picture.video_id);
