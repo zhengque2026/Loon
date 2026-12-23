@@ -122,11 +122,12 @@ if (url.includes("/note/imagefeed?") || url.includes("/note/feed?")) {
       }
 
       const images_list = obj.data[0].note_list[0].images_list;
+      if (!Array.isArray(images_list)) { /* no images, keep cache */ } else {
       // 画质增强
       obj.data[0].note_list[0].images_list = imageEnhance(JSON.stringify(images_list));
       // 保存无水印信息
       $.setdata(JSON.stringify(images_list), "fmz200.xiaohongshu.feed.rsp");
-      console.log('已存储无水印信息♻️');
+      console.log('已存储无水印信息♻️'); }
     }
   }
 } 
@@ -143,7 +144,7 @@ if (url.includes("/note/live_photo/save")) {
   const cache_body = JSON.parse(rsp);
   let new_data = [];
   for (const images of cache_body) {
-    if (images.live_photo_file_id) {
+    if (images.live_photo_file_id && images.live_photo?.media?.stream?.h265?.[0]?.master_url) {
       const item = {
         file_id: images.live_photo_file_id,
         video_id: images.live_photo.media.video_id,
@@ -416,7 +417,7 @@ if (url.includes("/api/sns/v1/interaction/comment/video/download?")) {
   console.log("目标video_id：" + obj.data?.video?.video_id);
   if (commitsCache) {
     let commitsRsp = JSON.parse(commitsCache);
-    if (commitsRsp.livePhotos.length > 0 && obj.data?.video) {
+    if ((commitsRsp.livePhotos||[]).length > 0 && obj.data?.video) {
       for (const item of commitsRsp.livePhotos) {
         // console.log("缓存video_id：" + item.videId);
         if (item.videId === obj.data.video.video_id) {
@@ -428,7 +429,7 @@ if (url.includes("/api/sns/v1/interaction/comment/video/download?")) {
     }
   } if (commitsVideoCache){
     let commitsVideoRsp = JSON.parse(commitsVideoCache);
-    if (commitsVideoRsp.videos.length > 0 && obj.data?.video) {
+    if ((commitsVideoRsp.videos||[]).length > 0 && obj.data?.video) {
       for (const item of commitsVideoRsp.videos) {
         // console.log("缓存video_id：" + item.videId);
         if (item.videId === obj.data.video.video_id) {

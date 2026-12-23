@@ -25,7 +25,7 @@ DOMAIN,gslbali.ximalaya.com,REJECT
 ^https?:\/\/.*\.ximalaya.com\/(hub\/)?hotWordBillboard reject-dict
 ^https?:\/\/.*\.ximalaya.com\/(hub\/)?guideWord reject-dict
 ^https?:\/\/.*\.ximalaya.com\/api\/v\d\/adRealTime reject-dict
-^https?:\/\/.*\.ximalaya.com\/ting\/(loading|feed|home)? reject-dict
+^https?:\/\/.*\.ximalaya.com\/ting\/(loading|feed|home)(\/|\?|$) reject-dict
 ^https:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-playpage\/playpage\/recommendContentV\d\/ reject-dict
 #jq重写
 ^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/discovery-feed\/v\d\/mix\/ response-body-json-jq 'if type == "object" and (.heData | type) == "array" then .heData |= map(select(((if type == "object" and (.item | type) == "object" and (.item.list | type) == "array" then .item.list else [] end) | map(if type == "object" then .bizType else null end) | index("SceneListenCard") | not))) else . end'
@@ -34,7 +34,7 @@ DOMAIN,gslbali.ximalaya.com,REJECT
 ^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/nexus-web\/v\d\/tabs\/customTabs\? response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.feedTabs | type) == "array" then .data.feedTabs |= map(select(type != "object" or .name != "大赛")) else . end'
 ^https?:\/\/mobwsa\.ximalaya\.com\/mobile-playpage\/playpage\/tabs\/v2\/ response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.playpage | type) == "object" and (.data.playpage.resourceMap | type) == "object" then del(.data.playpage.resourceMap.defaultResource, .data.playpage.resourceMap.playPageTip) else . end'
 ^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-user\/v\d\/homePage\/ response-body-json-jq 'if type == "object" and (.data | type) == "object" then del(.data.freeListenV2) else . end'
-^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-user\/v\d\/homePage\/ response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.serviceModule | type) == "object" and (.data.serviceModule.entrances | type) == "array" then .data.serviceModule.entrances |= map(select(type == "object" and .name == "全部服务")) else . end'
+^https?:\/\/(mobile|mobilehera|mobwsa)\.ximalaya\.com\/mobile-user\/v\d\/homePage\/ response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.serviceModule | type) == "object" and (.data.serviceModule.entrances | type) == "array" then .data.serviceModule.entrances |= (map(select(type == "object" and .name == "全部服务")) as $k | if ($k|length)>0 then $k else . end) else . end'
 
 [MitM]
 hostname = *.ximalaya.com

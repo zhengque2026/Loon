@@ -5,7 +5,7 @@
 
 [Rewrite]
 #广告流
-^https:\/\/napi\.ithome\.com\/api\/(?:news\/indexv2\/iphone\/\d+|news\/index|topmenu\/getfeeds\?|douyin\/GetLiveInfo) response-body-json-jq 'if type=="object" and (.data|type)=="object" and (.data.list|type)=="array" then .data.list |= (map(if type=="object" and .feedType == 10002 and (.feedContent|type)=="object" and (.feedContent.focusNewsData|type)=="array" then (.feedContent.focusNewsData |= map(select(type!="object" or .isAd == false))) else . end) | map(select(type!="object" or (((.feedType|tonumber? // -1) as $t | $t != 10002 and $t != 10003 and $t != 10004 and $t != 10023) and (((if (.feedContent|type)=="object" and (.feedContent.smallTags|type)=="array" then .feedContent.smallTags else [] end) | map(if type=="object" then .text else empty end) | index("广告")) | not))))) else . end'
+^https:\/\/napi\.ithome\.com\/api\/(?:news\/indexv2\/iphone\/\d+|news\/index|topmenu\/getfeeds\?|douyin\/GetLiveInfo) response-body-json-jq 'if type=="object" and (.data|type)=="object" and (.data.list|type)=="array" then .data.list |= (map(if type=="object" and .feedType == 10002 and (.feedContent|type)=="object" and (.feedContent.focusNewsData|type)=="array" then (.feedContent.focusNewsData |= map(select(type!="object" or .isAd == false))) else . end) | map(select(type!="object" or (((.feedType|tonumber? // -1) as $t | $t != 10003 and $t != 10004 and $t != 10023) and (((if (.feedContent|type)=="object" and (.feedContent.smallTags|type)=="array" then .feedContent.smallTags else [] end) | map(if type=="object" then .text else empty end) | index("广告")) | not))))) else . end'
 #文章底部
 ^https?:\/\/dat\.ruanmei\.com\/ithome\/money\/acd\.json$ reject
 

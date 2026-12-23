@@ -1111,7 +1111,7 @@
       for (const k of Object.keys(compMap)) {
         const lk = k.toLowerCase();
         if (lk.startsWith("item_") || lk.startsWith("shop_") || lk.startsWith("submit") ||
-            lk.startsWith("payment") || lk.startsWith("address") || lk.startsWith("delivery") || lk.startsWith("sku")) continue;
+            lk.startsWith("payment") || lk.startsWith("address") || lk.startsWith("delivery") || (lk.startsWith("sku") && lk !== "skunewusp")) continue;
         const comp = compMap[k];
         const tp = String((comp && comp.type) || "").toLowerCase();
         if (lk === "uspcard" || lk === "usp" || lk === "skunewusp" || lk === "retrievebubble" ||
