@@ -17,6 +17,18 @@ if (!body || typeof body !== 'string') return $done({});
 // 仅处理京东主 API（防误用）
 if (!/^https?:\/\/api\.m\.jd\.com\/client\.action/.test(url)) return $done({});
 
+// ---------- 快速预筛（2026-12-23 备好，待实测当前版后再启用）----------
+// client.action 是京东统一网关，脚本对每个京东 API 请求都触发。
+// 响应里没有任何清洗标记时直接放行，省掉整包 JSON.parse / base64 解码。
+// 明文查标记原文；base64 查标记在 3 种字节对齐下的确定子串（已随机验证）。
+const MARKERS = ['floors','floorList','webViewFloorList','"images"','showTimesDaily','bannerInfo','guideInfo','newUserGuide','guideLayer','floatGuide','bottomGuide','slideGuide','tabGuide','popMessage','popASwitch','areaPopSwitch','homeConfig','iconInfo','roofTop'];
+const MARKERS_B64 = ['Zmxvb3Jz','Zsb29yc','mbG9vcn','Zmxvb3JMaXN0','Zsb29yTGlzd','mbG9vckxpc3','d2ViVmlld0Zsb29yTGlzd','dlYlZpZXdGbG9vckxpc3','3ZWJWaWV3Rmxvb3JMaXN0','ImltYWdlcy','JpbWFnZXMi','iaW1hZ2VzI','c2hvd1RpbWVzRGFpbH','Nob3dUaW1lc0RhaWx5','zaG93VGltZXNEYWlse','YmFubmVySW5mb','Jhbm5lckluZm','iYW5uZXJJbmZv','Z3VpZGVJbmZv','d1aWRlSW5mb','ndWlkZUluZm','bmV3VXNlckd1aWRl','5ld1VzZXJHdWlkZ','uZXdVc2VyR3VpZG','Z3VpZGVMYXllc','d1aWRlTGF5ZX','ndWlkZUxheWVy','ZmxvYXRHdWlkZ','Zsb2F0R3VpZG','mbG9hdEd1aWRl','Ym90dG9tR3VpZG','JvdHRvbUd1aWRl','ib3R0b21HdWlkZ','c2xpZGVHdWlkZ','NsaWRlR3VpZG','zbGlkZUd1aWRl','dGFiR3VpZG','RhYkd1aWRl','0YWJHdWlkZ','cG9wTWVzc2FnZ','BvcE1lc3NhZ2','wb3BNZXNzYWdl','cG9wQVN3aXRja','BvcEFTd2l0Y2','wb3BBU3dpdGNo','YXJlYVBvcFN3aXRja','FyZWFQb3BTd2l0Y2','hcmVhUG9wU3dpdGNo','aG9tZUNvbmZpZ','hvbWVDb25maW','ob21lQ29uZmln','aWNvbkluZm','ljb25JbmZv','pY29uSW5mb','cm9vZlRvc','Jvb2ZUb3','yb29mVG9w'];
+const _head = body.slice(0, 64).trimStart();
+const _list = (_head[0] === '{' || _head[0] === '[') ? MARKERS : MARKERS_B64;
+let _hit = false;
+for (const _m of _list) { if (body.indexOf(_m) !== -1) { _hit = true; break; } }
+if (!_hit) return $done({});
+
 // ---------- 纯 JS base64 / UTF-8 工具（不依赖 atob/btoa/TextDecoder） ----------
 const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
