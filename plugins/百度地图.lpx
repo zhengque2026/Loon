@@ -6,7 +6,6 @@
 [Rule]
 DOMAIN,afd.baidu.com,REJECT
 DOMAIN,mobads.baidu.com,REJECT
-DOMAIN,tieba-ares.cdn.bcebos.com,REJECT
 DOMAIN,tx-cfg-u1.ubixioe.com,REJECT
 DOMAIN,entry-su1.ubixioe.com,REJECT
 DOMAIN,sdk.1rtb.net,REJECT

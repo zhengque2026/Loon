@@ -51,11 +51,11 @@ DOMAIN,free-aos-cdn-image.amap.com,REJECT
 #首页搜索框提示
 ^https:\/\/m5\.amap\.com\/ws\/shield\/scene\/recommend response-body-json-jq '.data.shadingWords = {}'
 #开屏广告
-^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? response-body-json-jq '.data.ad |= map(.set.setting.display_time = 0 | .creative |= map(.start_time = 3818332800 | .end_time = 3818419199))'
+^https:\/\/m5\.amap\.com\/ws\/valueadded\/alimama\/splash_screen\? response-body-json-jq 'if (.data.ad|type)=="array" then .data.ad |= map(if (.set.setting|type)=="object" then .set.setting.display_time = 0 else . end | if (.creative|type)=="array" then .creative |= map(.start_time = 3818332800 | .end_time = 3818419199) else . end) else . end'
 #我的页面精简
-^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3\? response-body-json-jq '.data.cardList |= map(select(.dataKey == (["MineNewFootprintCard","MineNewBEntranceCardV4","MineNewBEntranceCardV3"][])))'
+^https:\/\/m5\.amap\.com\/ws\/shield\/dsp\/profile\/index\/nodefaasv3\? response-body-json-jq 'if (.data.cardList|type)=="array" then .data.cardList |= map(select(.dataKey == (["MineNewFootprintCard","MineNewBEntranceCardV4","MineNewBEntranceCardV3"][]))) else . end'
 #首页地图图层推广
-^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-aiqs response-body-json-jq '.data.mapBizList |= map(select(IN(.dataKey; "UserAssetsVirtualCard", "FootPrintNewCityDialog", "PoiRecommendVirtualCard", "PersonalRecommendVirtualCard") | not))'
+^https:\/\/m5\.amap\.com\/ws\/faas\/amap-navigation\/main-page-aiqs response-body-json-jq 'if (.data.mapBizList|type)=="array" then .data.mapBizList |= map(select(IN(.dataKey; "UserAssetsVirtualCard", "FootPrintNewCityDialog", "PoiRecommendVirtualCard", "PersonalRecommendVirtualCard") | not)) else . end'
 #高德地图去广告 (GAODEDITU.js 脚本版等价翻译, 纯 jq, 不用脚本)
 #打车页面图标菜单: 清营销皮肤/弹窗/底部banner/分享图标/附近景点, 金刚位只留海外用车/顺风车/城际/代驾
 ^https://m5-zb\.amap\.com/ws/boss/car/order/content_info response-body-json-jq 'if .data.lubanData then (if .data.lubanData.skin.dataList then .data.lubanData.skin.dataList = [] else . end) | (if .data.lubanData.kingToolBox.dataList then .data.lubanData.kingToolBox.dataList |= map(select(.biz.id as $id | ["dache_toolbox_taxi_overseas_channel","dache_toolbox_hitch","dache_toolbox_GDIntercity","dache_toolbox_chauffeur"] | index($id))) else . end) | (if .data.lubanData.popup.dataList then .data.lubanData.popup.dataList = [] else . end) | (if .data.lubanData.toolMapBar then .data.lubanData.toolMapBar = {} else . end) | (if .data.lubanData.banner.dataList then .data.lubanData.banner.dataList = [] else . end) else . end | (if .data.matrixData.c3DiversionCard.dataList then .data.matrixData.c3DiversionCard.dataList = [] else . end)'

@@ -7,7 +7,7 @@
 #北京题库
 ^https?:\/\/www\.jingshibang\.com\/api\/(store\/setdownload|product\/sendmail\?.*|products\?.*|product\/detail\/.*) response-body-json-jq '.status |= 200 | .price |= "0.00"'
 #etc
-^https?:\/\/gw\.etczs\.net\/api\/marketing\/marketing_plan\/release\/get response-body-json-jq '.data |= with_entries(select(.key == "194"))'
+^https?:\/\/gw\.etczs\.net\/api\/marketing\/marketing_plan\/release\/get response-body-json-jq 'if (.data|type)=="object" then .data |= with_entries(select(.key == "194")) else . end'
 #九阳
 ^https:\/\/aiot\.joyoung\.com\/rms\/business\/v3\/app\/api\/banner\/query\/list response-body-json-jq '.data=[]'
 #麦当劳
