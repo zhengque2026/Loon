@@ -6,7 +6,7 @@
 [Rewrite]
 #rules
 #reject
-http://203.107.1.*.host= reject
+^http://203\.107\.1\.\d+.*host= reject
 #jq
 #1. 开屏广告
 ^https:\/\/app\.bilibili\.com\/x\/v2\/splash\/(list|show|event\/list2)\? response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= with_entries(if .key | IN("show", "event_list") then .value = [] else . end) else . end'
