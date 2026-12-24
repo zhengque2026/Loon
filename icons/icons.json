@@ -1,0 +1,102 @@
+{
+  "name": "Joe 的 Loon 图标库",
+  "description": "24 个插件图标，与插件 #!icon 自托管地址一致",
+  "icons": [
+    {
+      "name": "小程序",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%B0%8F%E7%A8%8B%E5%BA%8F.jpg"
+    },
+    {
+      "name": "合集",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%90%88%E9%9B%86.jpg"
+    },
+    {
+      "name": "WEB",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/WEB.jpg"
+    },
+    {
+      "name": "京东",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E4%BA%AC%E4%B8%9C.jpg"
+    },
+    {
+      "name": "慢慢买",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E6%85%A2%E6%85%A2%E4%B9%B0.jpg"
+    },
+    {
+      "name": "小红书",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%B0%8F%E7%BA%A2%E4%B9%A6.jpg"
+    },
+    {
+      "name": "哔哩哔哩",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%93%94%E5%93%A9%E5%93%94%E5%93%A9.jpg"
+    },
+    {
+      "name": "小鹏汽车",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%B0%8F%E9%B9%8F%E6%B1%BD%E8%BD%A6.jpg"
+    },
+    {
+      "name": "高德地图",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E9%AB%98%E5%BE%B7%E5%9C%B0%E5%9B%BE.jpg"
+    },
+    {
+      "name": "闲鱼",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E9%97%B2%E9%B1%BC.jpg"
+    },
+    {
+      "name": "IT之家",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/IT%E4%B9%8B%E5%AE%B6.jpg"
+    },
+    {
+      "name": "百度贴吧",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E7%99%BE%E5%BA%A6%E8%B4%B4%E5%90%A7.jpg"
+    },
+    {
+      "name": "百度地图",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E7%99%BE%E5%BA%A6%E5%9C%B0%E5%9B%BE.jpg"
+    },
+    {
+      "name": "淘宝",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E6%B7%98%E5%AE%9D.jpg"
+    },
+    {
+      "name": "阿里云盘",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E9%98%BF%E9%87%8C%E4%BA%91%E7%9B%98.jpg"
+    },
+    {
+      "name": "腾讯视频",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E8%85%BE%E8%AE%AF%E8%A7%86%E9%A2%91.jpg"
+    },
+    {
+      "name": "拼多多",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E6%8B%BC%E5%A4%9A%E5%A4%9A.jpg"
+    },
+    {
+      "name": "美柚",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E7%BE%8E%E6%9F%9A.jpg"
+    },
+    {
+      "name": "YouTube",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/YouTube.jpg"
+    },
+    {
+      "name": "中国联通",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E4%B8%AD%E5%9B%BD%E8%81%94%E9%80%9A.jpg"
+    },
+    {
+      "name": "斗鱼",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E6%96%97%E9%B1%BC.jpg"
+    },
+    {
+      "name": "喜马拉雅",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%96%9C%E9%A9%AC%E6%8B%89%E9%9B%85.jpg"
+    },
+    {
+      "name": "知乎",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E7%9F%A5%E4%B9%8E.jpg"
+    },
+    {
+      "name": "彩云天气",
+      "url": "https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%BD%A9%E4%BA%91%E5%A4%A9%E6%B0%94.jpg"
+    }
+  ]
+}
