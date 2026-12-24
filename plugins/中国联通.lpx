@@ -1,6 +1,6 @@
 #!name = 中国联通
-#!desc = 界面简化：去广告/营销楼层/推广标签
-#!date = 2026-12-25
+#!desc = 去广告：开屏/弹窗/首页与我的页推广
+#!date = 2026-12-23
 #!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E4%B8%AD%E5%9B%BD%E8%81%94%E9%80%9A.jpg
 
 [Rule]
@@ -16,11 +16,11 @@ DOMAIN,m1.ad.10010.com,REJECT
 ^https?://m\.client\.10010\.com/mobileService/(activity|customer)/(accountListData|get_client_adv|get_startadv)(\..*)? reject-dict
 ^https?://m\.client\.10010\.com/uniAdmsInterface/(getHomePageAd|getWelcomeAd) reject-dict
 #移除主页几个小按钮
-^https://m\.client\.10010\.com/clientIndex/v1/api/navHome response-body-json-jq '. as $in | try (if type=="object" and (.datas|type)=="object" then (if (.datas.homeTopMenuItems|type)=="array" then .datas.homeTopMenuItems |= map(select(type!="object" or (.menuName!="通通" and .menuName!="签到" and .menuName!="宽带专区" and .menuName!="选靓号"))) else . end) | (if (.datas.homeMenuItems|type)=="array" then .datas.homeMenuItems |= map(select(type!="object" or .title!="PLUS" and .title!="宽带专区" and .title!="选靓号")) else . end) else . end) catch $in'
+^https://m\.client\.10010\.com/clientIndex/v1/api/navHome response-body-json-jq 'if type == "object" and (.datas | type) == "object" and (.datas.homeTopMenuItems | type) == "array" then .datas.homeTopMenuItems |= map(select(type != "object" or (.menuName != "通通" and .menuName != "签到"))) else . end'
 #移除主页浮窗和底部推广
 ^https://m\.client\.10010\.com/clientIndex/homefusion/fuInter response-body-json-jq 'if type == "object" then del(.["HomeFusion.backGroundQuery"], .["HomeFusion.fuchuangAdv_A8"], .["HomeFusion.bottomLabel"]) else . end'
 #首页顶部黑条推广 + 角标
-^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexCfig/ response-body-json-jq '. as $in | try (if type=="object" and (.data|type)=="object" then .data.blackBarOpenFlag=false | .data.badgeText="" | (if (.data.indexSelectedTab|type)=="object" and (.data.indexSelectedTab.tabCfgArray|type)=="array" then .data.indexSelectedTab.tabCfgArray |= map(select(type!="object" or .navName=="推荐")) else . end) | (if (.data.indexHeadTab|type)=="object" and (.data.indexHeadTab.tabCfgArray|type)=="array" then .data.indexHeadTab.tabCfgArray |= map(select(type!="object" or .title=="首页")) else . end) else . end) catch $in'
+^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexCfig/ response-body-json-jq 'if type == "object" and (.data? | type) == "object" then .data.blackBarOpenFlag = false | .data.badgeText = "" else . end'
 #服务页营销位
 ^https://m\.client\.10010\.com/mobileserviceNine/api/v1/homeService/getServiceHomeMarketingBits response-body-json-jq 'if type == "object" and (.data? | type) == "object" then .data.topList = [] | .data.bottomList = [] else . end'
 #首页瀑布流营销 (40 条商品推广; 若想保留精选内容删这条)
@@ -36,9 +36,9 @@ DOMAIN,m1.ad.10010.com,REJECT
 ^https://m\.client\.10010\.com/mobileService/customer/getclientconfig\.htm response-body-json-jq 'if type == "object" and (.DTO? | type) == "string" then .DTO |= (. as $orig | (try fromjson catch null) | if type == "object" then del(.activityHide, .activityIcon, .homePopUpUrl, .popupDelayTime, .adMaxTime) | .advertisingSpaceShow = "" | tojson else $orig end) else . end'
 ^https://m\.client\.10010\.com/clientMyPage/v1/api/getDeviceInfo response-body-json-jq 'if type == "object" and (.data | type) == "object" and (.data.defaultData | type) == "object" then del(.data.defaultData.bannerIcon, .data.defaultData.bannerUrls) | .data.defaultData.showRedDotFlag = "0" else . end'
 #专属优惠/OMO 营销位
-^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexExclusiveOffers(/.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= (del(.title,.viceTitle,.broadbandContent) | with_entries(if (.value|type)=="array" then .value |= map(if type=="object" and (.pageList|type)=="array" then .pageList=[] else . end) else . end)) else . end'
+^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryIndexExclusiveOffers(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= with_entries(if (.value|type)=="array" then .value |= map(if type=="object" and (.pageList|type)=="array" then .pageList=[] else . end) else . end) else . end'
 #OMO 列表
-^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryOMO(/.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" and (.data.listOMOInfo|type)=="array" then .data.listOMOInfo=[] | .data.omoCarousel=[] | .data.omoOpenFlag=false | .data.omoStarRateOpenFlag=false else . end'
+^https://m\.client\.10010\.com/clientIndex/api/v1/index/queryOMO(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" and (.data.listOMOInfo|type)=="array" then .data.listOMOInfo=[] else . end'
 #我的页广告文案/推荐
 ^https://m\.client\.10010\.com/clientMyPage/v1/api/(copywritingAdvertisement|myRecommend)(\?.*)?$ response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= ((if (.pageList|type)=="array" then .pageList=[] else . end)|(if has("myRecommendShowFlag") then .myRecommendShowFlag=false else . end)) else . end'
 #首页弹窗/517活动
@@ -52,23 +52,5 @@ DOMAIN,m1.ad.10010.com,REJECT
 #商城标签/终端/品牌楼层
 ^https://(card|m)\.10010\.com/mall-access/(homePage/v25/(query/tabs|topTerminalShow)|mall/homePage/brandFloor)(\?.*)?$ response-body-json-jq 'if type=="object" then .data=[] else . end'
 
-#界面简化 (2026-12-25 Loon抓包): 我的页只保留订单楼层
-^https://m\.client\.10010\.com/clientMyPage/v1/api/aggregateFloor(Config|Data)(\?.*)?$ response-body-json-jq '. as $in | try (if type=="object" and (.data|type)=="object" then .data |= del(.aggregateFloorMore,.browsingHistory,.couponCollectionCenter,.myPacks,.shoppingCart) | (if (.data|has("defaultModule")) then .data.defaultModule="myOrder" else . end) else . end) catch $in'
-#我的页营销卡片
-^https://m\.client\.10010\.com/clientMyPage/v1/api/newUserInfo(\?.*)?$ response-body-json-jq '. as $in | try (if type=="object" and (.data|type)=="object" then (if (.data.cardDatas|type)=="array" then .data.cardDatas=[] else . end) | del(.data.myPackagePackageZone,.data.contractBuriedPointVO) else . end) catch $in'
-#首页WiFi/签到推广入口
-^https://m\.client\.10010\.com/mobileserviceNine/api/v1/index/queryCfig(\?.*)?$ response-body-json-jq '. as $in | try (if type=="object" and (.data|type)=="object" then (if (.data.wifiVo|type)=="object" then .data.wifiVo.indexOpenFlag=false | .data.wifiVo.mineOpenFlag=false else . end) | .data.signImg="" | .data.signedImg="" else . end) catch $in'
-#商城装修页只保留头部与金刚区,删营销/瀑布流楼层
-^https://m\.10010\.com/decoration-data/scaffold/queryNewHomePageidShowData(\?.*)?$ response-body-json-jq '. as $in | try (if type=="object" and (.data|type)=="array" then .data |= map(if type=="object" and (.pageContent|type)=="array" then .pageContent |= map(select(type!="object" or (.id=="homeHead" or .id=="homepageNav" or .id=="homeSearch" or .id=="homeNavlist")) | if type=="object" and (.content|type)=="object" then (if (.content.navList|type)=="array" then .content.navList |= map(select(type!="object" or (((.name//"")|test("手机|宽带|购机|合约机|靓号|套餐|副卡|号卡|分期|携号"))|not))) else . end) | (if (.content.search_product|type)=="array" then .content.search_product=[] else . end) else . end) else . end) else . end) catch $in'
-#商城顶部活动
-^https://card\.10010\.com/mall-access/homePage/v25/topTab/activityShow(\?.*)?$ response-body-json-jq '. as $in | try (if type=="object" and (.data|type)=="object" and (.data.activityShowList|type)=="array" then .data.activityShowList=[] | (if (.data.tabList|type)=="array" then .data.tabList |= map(select(type!="object" or .title=="精选")) else . end) else . end) catch $in'
-#智能服务营销推荐/下拉小程序/推送分类推广
-^https://m\.client\.10010\.com/(mobileserviceimportant/customer/querySmartServicekhd\.htm|getDataFromService|mobileService/push/messagepush\.htm)(\?.*)?$ response-body-json-jq '. as $in | try (if type=="object" then (if (.data|type)=="array" then .data=[] elif (.data|type)=="object" then .data={} else . end) else . end) catch $in'
-
-#年终大促智能推荐手机/宽带/套餐楼层
-^https://activity\.10010\.com/activityRecharge2026/intelligentRecommend/(terminal|broadbandAndSubCard|renewalDiscount|packageUpgrade)(\?.*)?$ response-body-json-jq '. as $in | try (if type=="object" and (.data|type)=="object" then .data.res=[] else . end) catch $in'
-#服务页手机/宽带/号卡分区
-^https://m\.client\.10010\.com/navigationService/naviService/navServicePage(\?.*)?$ response-body-json-jq '. as $in | try (if type=="object" and (.data|type)=="object" and (.data.value|type)=="object" then .data.value |= del(.shouji,.kaund,.haoka) else . end) catch $in'
-
 [MitM]
-hostname = m.client.10010.com, m.10010.com, card.10010.com, activity.10010.com
+hostname = m.client.10010.com, m.10010.com, card.10010.com
