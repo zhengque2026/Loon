@@ -1,31 +1,48 @@
 #!name = 小程序
 #!desc = 小程序去广告
-#!date = 2026-12-23
+#!date = 2026-12-30
 #!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/%E5%B0%8F%E7%A8%8B%E5%BA%8F.jpg
 
 [Rewrite]
-#北京题库
-^https?:\/\/www\.jingshibang\.com\/api\/(store\/setdownload|product\/sendmail\?.*|products\?.*|product\/detail\/.*) response-body-json-jq 'if type=="object" then .status |= 200 | .price |= "0.00" else . end'
-#etc
-^https?:\/\/gw\.etczs\.net\/api\/marketing\/marketing_plan\/release\/get response-body-json-jq 'if type=="object" and (.data|type)=="object" then .data |= with_entries(select(.key == "194")) else . end'
-#九阳
-^https:\/\/aiot\.joyoung\.com\/rms\/business\/v3\/app\/api\/banner\/query\/list response-body-json-jq 'if type=="object" then .data=[] else . end'
-#麦当劳
+^https?:\/\/www\.jingshibang\.com\/api\/(store\/setdownload|product\/sendmail\?.*|products\?.*|product\/detail\/.*) response-body-json-jq '(if type=="object" and has("status") then .status=(if (.status|type)=="string" then "200" else 200 end) else . end) | walk(if type=="object" then with_entries(if .key=="price" or .key=="cost" then .value=(if (.value|type)=="string" then "0.00" else 0 end) else . end) else . end)'
+^https?:\/\/gw\.etczs\.net\/api\/marketing\/marketing_plan\/release\/get response-body-json-jq '. as $in | try ([.data |= with_entries(select(.key == "194"))] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/aiot\.joyoung\.com\/rms\/business\/v3\/app\/api\/banner\/(query\/list|list\/get)(\?.*)?$ response-body-json-jq '. as $in | try (if (.data|type)=="array" then .data=[] else . end) catch $in'
 https://api.mcd.cn/bff/portal/richpop/ reject-dict
-#顺丰
 ^https:\/\/ucmp\.sf-express\.com\/proxy\/operation-platform\/info-flow-adver\/query reject-dict
-#EMS
+^https:\/\/ucmp\.sf-express\.com\/(proxy\/esgcempcore\/memberActLengthy\/fullGiveActivityService\/fullGiveInfo|cx-wechat-order\/order\/payProduct\/queryProduct)(\?.*)?$ response-body-json-jq '. as $in | try (if (.obj|type)=="object" then .obj=null else . end) catch $in'
 https://ec.ems.com.cn/ecr-exp-web/adPlatform reject-dict
-#携程旅行
-^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916(?:[/?#].*)?$ reject-dict
-#云快充
+^https:\/\/ec\.ems\.com\.cn\/ecr-qry-web\/redis\/v2\/pageInfoByChannel(\?.*)?$ response-body-json-jq '. as $in | try (if (.info.moduleJson|type)=="string" then .info.moduleJson |= (fromjson | map(select((.modelType // "") as $t | ["N0104","N0302","N0304","N0305","N0306"] | index($t) | not)) | tojson) else . end) catch $in'
+^https:\/\/m\.ctrip\.com\/restapi\/soa2\/13916 reject-dict
 ^https://hanguw\.ykccn\.com/api/guz/app/index/listAds(\?.*)?$ response-body-json-jq '{"resultCode":"0","resultDesc":"成功","data":[]}'
 ^https://hanguw\.ykccn\.com/api/guz/app/index/queryEnterpriseWeChatConfig(\?.*)?$ response-body-json-jq '{"resultCode":"0","resultDesc":"成功","data":null}'
-#成长任务营销卡片
 ^https://hanguw\.ykccn\.com/api/guz/app/marketing/user-growth-task/detail(\?.*)?$ response-body-json-jq '{"resultCode":"0","resultDesc":"成功","data":null}'
-#易捷加油
 https://ne.gdsz.sinopec.com/gateway/api/.+./appAdvertising reject-dict
 https://ocrifs.ejoy.sinopec.com/advertitfs/advert reject-dict
+^https:\/\/www\.deppon\.com\/gwapi\/memberService\/eco\/member\/grade\/(commonInterface|secure\/scrmCommonInterface)(\?.*)?$ response-body-json-jq '. as $in | try ([if (.result|type)=="object" and (.result|has("trigger")) and (.result|has("closeImage")) then .result=null elif (.result|type)=="array" and ([.result[]?|select(type=="object" and has("navigationConfig") and (has("image") or has("contentList")))]|length>0) then .result=[] elif (.result|type)=="object" and (.result|has("strategyType")) then .result=null else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/dynamicad\.pizzahut\.com\.cn\/api\/app\/newad(\/multiBrand)?(\?.*)?$ response-body-json-jq '. as $in | try ([if (.body|type)=="object" then del(.body.couponRemindPop,.body.newTopWindow,.body.marketing,.body.assetsGuide,.body.fixBar) else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/dynamicad\.pizzahut\.com\.cn\/api\/app\/newad\/(feeds|promotionZone)(\?.*)?$ response-body-json-jq '. as $in | try ([if (.body|type)=="array" then .body=[] elif (.body|type)=="object" then .body={} else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/dynamicad\.pizzahut\.com\.cn\/api\/capsule\/ad(\?.*)?$ response-body-json-jq '. as $in | try ([if (.body|type)=="object" then .body={} else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/dsp\.fcbox\.com\/adSearch\/(getMulti|getWechatInterstitialAdConfig|get)(\?.*)?$ reject-dict
+^https:\/\/dsp\.fcbox\.com\/adTracker\/stat(\?.*)?$ reject-200
+^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/(topImg|guideMemberRenewalModule|homePickUpCardMarketingAggregated)(\?.*)?$ reject-dict
+^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/modulesAggregated(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="object" and (.data.homePageConfig|type)=="string" then .data.homePageConfig |= (fromjson | if (.moduleList|type)=="array" then .moduleList |= map(select(.moduleType != "m2" and .moduleType != "m3")) else . end | tojson) else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/personalCenterPage(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="object" and (.data.homePageConfig|type)=="string" then .data.homePageConfig |= (fromjson | if (.userSetting|type)=="object" then .userSetting.bannerList=[] | if (.userSetting.source|type)=="object" then .userSetting.source.list=[] else . end else . end | tojson) else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/webchatapp\.fcbox\.com\/fcboxactivityweb\/api\/v2\/clientPage\/jinGangFirst(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="object" and (.data.homePageConfig|type)=="string" then .data.homePageConfig |= (fromjson | if (.goldList|type)=="array" then .goldList |= map(select(.iconName != "会员中心")) else . end | tojson) else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/webchatapp\.fcbox\.com\/consumer\/v1\/version\/getKeyConfig(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="object" and (.data.guideBar|type)=="string" then .data.guideBar |= (fromjson | .showFlag=0 | tojson) else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/hdgateway\.zto\.com\/(getAdInfo|listJumperShow|getOpenScreenAds|getMicroTargetingActivityEntry|listSiteActivity)(\?.*)?$ reject-dict
+^https:\/\/hdgateway\.zto\.com\/(getSoonExpiredCoupon|queryRegisterUnusedCoupon|queryWechatCoupon)(\?.*)?$ reject-dict
+^https:\/\/membergateway\.zto\.com\/member\/gradeChangeNotic(\?.*)?$ reject-dict
+^https:\/\/mec\.yto\.net\.cn\/api\/market\/queryActivityPromotion(\?.*)?$ response-body-json-jq '. as $in | try ([if type=="object" then .homepagetopbanner=[] | .homepagebanner=[] | .homepagepopup=[] else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/mec\.yto\.net\.cn\/api\/officalWeb\/content\/queryList(\?.*)?$ response-body-json-jq '. as $in | try ([if (.items|type)=="array" then . as $orig | .items |= map(select(.moduleCode != "PCMembAct")) | if (.items|length) != ($orig.items|length) then .total=(.items|length|tostring) else . end else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/www\.zhibohz\.com\/app\/manage\/appHeaderCarousel\/list(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="array" then .data=[] else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/www\.zhibohz\.com\/admin\/app\/popupConfig\/list(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="array" then .data=[] else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/acs\.m\.shyhhema\.com\/h5\/mtop\.wdk\.render\.querysinglepage\.ext\/1\.0\/2\.0\/(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="object" then ((if (.data.model|type)=="object" and (.data.model.scenes|type)=="array" then .data.model.scenes |= (if ($in.data.model.pageType==102 or $in.data.model.pageType=="102" or (if ($in.data.model.pageName|type)=="string" then ($in.data.model.pageName|test("爆屏")) else false end)) then [] else map(select((type!="object") or (((.bizCode//"")!="explosion_screen") and (if (.title|type)=="string" then ((.title|test("爆屏|转盘"))|not) else true end)))) end) else . end) | (if (.data.scenes|type)=="array" then .data.scenes |= map(select((type!="object") or ((.bizCode//"")!="explosion_screen"))) else . end)) else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/acs\.m\.shyhhema\.com\/h5\/mtop\.wdk\.render\.queryindexpage\.ext\/1\.0\/2\.0\/(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="object" and (.data.model|type)=="object" and (.data.model.scenes|type)=="array" then .data.model.scenes |= map(select((type!="object") or (((.spmc//"")!="growthhacking") and ((.bizCode//"")!="bottom_bar") and ((.bizCode//"")!="explosion_screen"))) | if (type=="object" and (.subScenes|type)=="array") then .subScenes |= map(select((type!="object") or (((.spmc//"")!="growthhacking") and ((.bizCode//"")!="explosion_screen")))) else . end) else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/acs\.m\.shyhhema\.com\/h5\/mtop\.wdk\.render\.querymypage\.ext\/1\.0\/2\.0\/(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data.scenes|type)=="array" then .data.scenes |= map(select(.bizCode != "my_page_ad_banner" and .bizCode != "hm_union")) else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/acs\.m\.shyhhema\.com\/h5\/mtop\.wdk\.render\.queryscene\.ext\/1\.0\/2\.0\/(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="object" and (.data.model|type)=="object" and (.data.model.content|type)=="array" then .data.model.content |= (if ((if ($in.data.model.title|type)=="string" then ($in.data.model.title|test("爆屏|转盘|弹窗")) else false end) or (($in.data.model.bizCode//"")=="explosion_screen")) then [] else map(select((type!="object") or (if (.moduleCode|type)=="string" then ((.moduleCode|test("popup|explosion|turntable";"i"))|not) else true end))) end) else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/acs\.m\.shyhhema\.com\/h5\/mtop\.wdk\.crm\.platform\.bhv\.loadapprule\/[^/]+\/2\.0\/(\?.*)?$ response-body-json-jq '. as $in | try ([if (.data|type)=="object" and (.data.data|type)=="array" then .data.data=[] else . end] | if length == 0 then $in else .[] end) catch $in'
+^https:\/\/conf\.diditaxi\.com\.cn\/homepage\/v1\/core reject-dict
+^https:\/\/res\.xiaojukeji\.com\/resapi\/activity\/(getMulti|mget|xpget)(\?.*)?$ response-body-json-jq '(if type=="object" and (.data|type)=="object" then .data |= with_entries(select((.key|test("superbanner|startpage|popup|pop_|_pop|endservice|banner|marketing|notice|dialog|recruit";"i"))|not)) else . end)'
 
 [MitM]
-hostname = www.jingshibang.com, gw.etczs.net, aiot.joyoung.com, api.mcd.cn, ucmp.sf-express.com, ec.ems.com.cn, m.ctrip.com, hanguw.ykccn.com, ne.gdsz.sinopec.com, ocrifs.ejoy.sinopec.com
+hostname = www.jingshibang.com, gw.etczs.net, aiot.joyoung.com, api.mcd.cn, ucmp.sf-express.com, ec.ems.com.cn, m.ctrip.com, hanguw.ykccn.com, ne.gdsz.sinopec.com, ocrifs.ejoy.sinopec.com, www.deppon.com, dynamicad.pizzahut.com.cn, dsp.fcbox.com, webchatapp.fcbox.com, hdgateway.zto.com, membergateway.zto.com, mec.yto.net.cn, www.zhibohz.com, acs.m.shyhhema.com, conf.diditaxi.com.cn, res.xiaojukeji.com

@@ -1,9 +1,13 @@
 #!name = WEB
 #!desc = 网页去广告：弹窗/横幅注入隐藏
-#!date = 2026-12-23
+#!date = 2026-12-30
 #!icon = https://raw.githubusercontent.com/zhengque2026/Loon/main/icons/WEB.jpg
 
 [Rule]
+#51吃瓜
+DOMAIN-SUFFIX,smartrecoedge.com,REJECT
+DOMAIN-SUFFIX,smartxreco.com,REJECT
+DOMAIN-SUFFIX,addtoany.com,REJECT
 #Missav
 DOMAIN-SUFFIX,xxxvjmp.com,REJECT
 DOMAIN-SUFFIX,myavlive.com,REJECT
@@ -50,5 +54,8 @@ response if ${url} ~= /^https:\/\/huangguoai\.com(?:\/(?!api\/|static\/)(?:[^\/?
 #91porna
 response if ${url} ~= /^https:\/\/91porna\.com(?:\/(?!api\/|static\/)(?:[^\/?#]+\/)*[^\/?#]*(?:\.html?)?\/?)?(?:\?[^#]*)?$/ && ${request.header['Accept']} ~= /html/ then response.body.replace(/<\/head>/i, `<style>.ssp-layout,.ssp-overlay-popup,.ssp-overlay-popup-slot,.ssp-player-ads,[data-ssp-style-role=player-overlay-card],[data-ssp-style-role=player-inline-pause],.ai-list-banner,.ai-list-ad-icons,[data-ssp-modal-root],[data-ssp-sdk-fullscreen],[data-ssp-sdk-popup-overlay],.modal-backdrop,#tip_modal,.dx-overlay{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}body.modal-open{overflow:auto!important}</style></head>`)
 
+[Script]
+http-response ^https:\/\/[^\/]+\.hpfkvmwxk\.cc\/ script-path=https://raw.githubusercontent.com/zhengque2026/Loon/main/scripts/51cg.js, requires-body=true, timeout=10, tag=51吃瓜脚本
+
 [MitM]
-hostname = missav.ai, huangguoai.com, 91porna.com
+hostname = *.hpfkvmwxk.cc, missav.ai, huangguoai.com, 91porna.com
